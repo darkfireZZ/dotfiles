@@ -1,0 +1,35 @@
+#!/bin/sh
+
+# Open a typst file for editing in both the text editor and the PDF viewer.
+# Also watch the file for changes and recompile the PDF when it changes.
+#
+# As soon as the text editor is closed, the script will kill the PDF viewer and
+# stop watching the file for changes.
+
+# Exit immediately if a command fails
+set -e
+
+# The first argument must end with a .typ extension
+if [ "${1##*.}" != "typ" ]; then
+    echo "Usage: tyed <file.typ>"
+    exit 1
+fi
+
+typfile="$1"
+pdffile="${typfile%.typ}.pdf"
+
+# Watch the file for changes and recompile the PDF (also void any output)
+typst watch "$typfile" &>/dev/null &
+# Store the PID of the watch process
+watchpid=$!
+# Open the compiled file in the PDF viewer
+uf "$pdffile" &>/dev/null &
+# Store the PID of the PDF viewer process
+pdfpid=$!
+# Open the source file in the text editor
+uf "$typfile"
+
+# Kill the background processes when the script exits, so they do not continue
+# to run indefinitely in the background
+trap "kill $watchpid $pdfpid" EXIT
+
