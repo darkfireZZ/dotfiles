@@ -12,6 +12,10 @@ if [ "${1##*.}" != "typ" ]; then
     exit 1
 fi
 
+if [ ! -f "$1" ]; then
+    touch "$1"
+fi
+
 typfile="$1"
 pdffile="${typfile%.typ}.pdf"
 
