@@ -23,6 +23,12 @@ pdffile="${typfile%.typ}.pdf"
 typst watch "$typfile" &>/dev/null &
 # Store the PID of the watch process
 watchpid=$!
+
+# Wait for the PDF file to be created
+while [ ! -f "$pdffile" ]; do
+    sleep 0.02
+done
+
 # Open the compiled file in the PDF viewer
 uf "$pdffile" &>/dev/null &
 # Store the PID of the PDF viewer process
