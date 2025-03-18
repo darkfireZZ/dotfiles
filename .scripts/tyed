@@ -6,9 +6,6 @@
 # As soon as the text editor is closed, the script will kill the PDF viewer and
 # stop watching the file for changes.
 
-# Exit immediately if a command fails
-set -e
-
 # The first argument must end with a .typ extension
 if [ "${1##*.}" != "typ" ]; then
     echo "Usage: tyed <file.typ>"
@@ -31,5 +28,5 @@ uf "$typfile"
 
 # Kill the background processes when the script exits, so they do not continue
 # to run indefinitely in the background
-trap "kill $watchpid $pdfpid" EXIT
+trap "kill $watchpid $pdfpid 2>/dev/null" EXIT
 
