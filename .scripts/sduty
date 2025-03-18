@@ -1,0 +1,35 @@
+#!/bin/sh
+
+# Pick a random exercise from the sduty directory and open it in the PDF viewer.
+# Specific exercise subdirectories may be specified as arguments.
+
+# Exit on error
+set -e
+
+# The directory containing the exercises
+dir="$HOME/sduty"
+
+cd "$dir"
+
+if [ $# -eq 0 ]; then
+    # No subdirectories specified
+    files=$(find . -type f -name '*.typ')
+else
+    # Find all typst files in the specified subdirectories
+    files=$(for sub in $@; do find . -type f -name '*.typ' -path "*/$sub/*"; done | sort | uniq)
+fi
+
+# Pick a random file
+file=$(echo "$files" | shuf -n 1)
+
+# Compile the file in some temporary directory
+tmpdir=$(mktemp -d)
+dest="$tmpdir/exercise.pdf"
+typst compile "$file" "$dest"
+
+# Open the file in the PDF viewer
+uf "$dest"
+
+# Clean up
+rm -r "$tmpdir"
+
