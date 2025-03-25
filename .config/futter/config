@@ -5,5 +5,6 @@ open-with firefox
 feed edzitron wget -O - https://www.wheresyoured.at/rss | feed2urls
 feed lowtechmag curl https://solar.lowtechmagazine.com/posts/index.xml | feed2urls
 feed ploum curl https://ploum.net/atom.xml | feed2urls
+feed robtoews curl https://www.forbes.com/sites/robtoews/feed/ | feed2urls
 feed vis vis-events
 feed vmp vmp-events
