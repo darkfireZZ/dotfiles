@@ -18,6 +18,8 @@ then
     # feh themes
     alias fehthumb="feh --theme thumb"
 
+    source "$HOME/.config/up/up.sh"
+
     BASE16_SHELL="$HOME/.config/base16-shell"
     if [[ -s "$BASE16_SHELL/profile_helper.sh" ]]
     then

@@ -13,3 +13,6 @@
 [submodule ".config/nvim/pack/github/start/copilot.vim"]
 	path = .config/nvim/pack/github/start/copilot.vim
 	url = https://github.com/github/copilot.vim.git
+[submodule ".config/up"]
+	path = .config/up
+	url = https://github.com/shannonmoeller/up
