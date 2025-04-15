@@ -25,6 +25,7 @@
 /.local
 /.mix
 /.mozilla
+/.openai_api_key
 /.pki
 /.python_history
 /.rnd
