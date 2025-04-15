@@ -6,8 +6,6 @@ then
 
     alias proj="cd $HOME/proj"
 
-    alias vim='nvim'
-
     # Always use the CLI interface of veracrypt
     alias veracrypt='veracrypt --text'
 
