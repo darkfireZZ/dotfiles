@@ -13,6 +13,7 @@
 /.bin
 
 # Hidden files that should not be tracked
+/.api
 /.bash_history
 /.cache
 /.cargo
