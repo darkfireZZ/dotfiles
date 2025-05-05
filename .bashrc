@@ -1,6 +1,7 @@
 
 if [[ $- == *i* ]]
 then
+    alias diff='diff --color=auto'
     alias ls='eza'
     alias tree='eza --tree'
 
