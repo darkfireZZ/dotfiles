@@ -23,6 +23,7 @@
 /.hex
 /.hunter
 /.java
+/.julia
 /.local
 /.mix
 /.mozilla
@@ -35,3 +36,4 @@
 /.viminfo
 /.wget-hsts
 /.Xauthority
+
