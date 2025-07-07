@@ -13,6 +13,7 @@
 /.bin
 
 # Hidden files that should not be tracked
+/.ansible
 /.api
 /.bash_history
 /.cache
@@ -22,8 +23,10 @@
 /.gnupg
 /.hex
 /.hunter
+/.ipython
 /.java
 /.julia
+/.jupyter
 /.local
 /.mix
 /.mozilla
