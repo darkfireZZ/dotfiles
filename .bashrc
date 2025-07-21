@@ -25,6 +25,32 @@ then
         source "$BASE16_SHELL/profile_helper.sh"
     fi
 
-    # set prompt with starship
-    eval "$(starship init bash)"
+    USERNAME=$(whoami)
+    HOSTNAME=$(cat /etc/hostname)
+
+    gen_prompt() {
+        RESET='\033[0m'
+        BOLD='\033[1m'
+        GREEN='\033[32m'
+        BLUE='\033[34m'
+
+        PRIMARY="${RESET}${BOLD}${BLUE}"
+        SECONDARY="${RESET}${GREEN}"
+
+        if [ $PWD = $HOME ]; then
+            DIRECTORY='~'
+        else
+            DIRECTORY=$(basename $PWD)
+        fi
+
+        PS1="$(printf '\n%s┌──(%s)-[%s]\n└─%s$%s ' \
+          "${SECONDARY}" \
+          "${PRIMARY}${USERNAME}@${HOSTNAME}${SECONDARY}" \
+          "${RESET}${DIRECTORY}${SECONDARY}" \
+          "${PRIMARY}" \
+          "${RESET}")"
+    }
+
+    PROMPT_COMMAND='gen_prompt'
 fi
+
