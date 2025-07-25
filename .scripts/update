@@ -18,7 +18,7 @@ cd ~
 git submodule update --init --recursive --remote --verbose
 
 log "Updating cargo packages..."
-cargo install-update -a
+cargo install-update --all --git
 
 log_success "All updates completed successfully!"
 
