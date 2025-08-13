@@ -30,15 +30,9 @@ then
         fi
     }
 
-    # Always use the CLI interface of veracrypt
-    alias veracrypt='veracrypt --text'
-
     # Somehow mutt messes up my terminal colors. This is a workaround.
     # https://github.com/neomutt/neomutt/issues/518
     alias mutt='TERM=screen-256color mutt'
-
-    # feh themes
-    alias fehthumb="feh --theme thumb"
 
     source "$HOME/.config/up/up.sh"
 
