@@ -5,7 +5,30 @@ then
     alias ls='eza'
     alias tree='eza --tree'
 
-    alias proj="cd $HOME/proj"
+    # proj - Quickly jump to or set your current project directory
+    #
+    # Usage:
+    #   proj                # Change directory to the previously saved project directory
+    #   proj <directory>    # Save <directory> as the current project directory
+    proj() {
+        if [ "$#" -eq 0 ]; then
+            proj_dir=$(cat ~/.proj 2> /dev/null)
+            if [ "$proj_dir" ]; then
+                cd "$proj_dir"
+            else
+                echo "error: could not determine proj directory" >&2
+            fi
+        elif [ "$#" -eq 1 ]; then
+            proj_dir=$(realpath "$1")
+            if [ -d "$proj_dir" ]; then
+                echo "$proj_dir" > ~/.proj
+            else
+                echo "error: directory does not exist: $proj_dir" >&2
+            fi
+        else
+            echo "error: too many arguments" >&2
+        fi
+    }
 
     # Always use the CLI interface of veracrypt
     alias veracrypt='veracrypt --text'

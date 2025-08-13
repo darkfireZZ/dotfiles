@@ -32,6 +32,7 @@
 /.mozilla
 /.openai_api_key
 /.pki
+/.proj
 /.python_history
 /.rnd
 /.rustup
