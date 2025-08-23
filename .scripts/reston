@@ -1,0 +1,19 @@
+#!/bin/sh
+
+# Restic, configured to use my proton drive.
+#
+# Passwords are automatically fetched from password-store and provided to restic via environment
+# variables to ensure security.
+# The rclone backend of restic is used to access proton drive.
+
+repo_path="/backups"
+
+export RCLONE_CONFIG_PROTON_TYPE='protondrive'
+export RCLONE_CONFIG_PROTON_USER=$(pass pub/proton/username)
+export RCLONE_CONFIG_PROTON_PASSWORD=$(rclone obscure $(pass pub/proton/password))
+export RCLONE_CONFIG_PROTON_2FA=$(pass otp pub/proton/totp)
+
+export RESTIC_PASSWORD_COMMAND='pass priv/restic/password'
+
+restic -r "rclone:proton:${repo_path}" $@
+
