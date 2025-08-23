@@ -1,0 +1,41 @@
+#!/bin/sh
+
+# Outputs a list of all my codeberg git repository paths
+
+set -e
+
+# ======= parameters ======= #
+
+api="https://codeberg.org/api/v1"
+access_token="$(cat ~/.api/codeberg_backup)"
+groups="users/darkfire orgs/darkfire-abandoned"
+
+# ======= validation ======= #
+
+# ensure dependencies are available
+command -v curl >/dev/null || { echo "curl not found"; exit 1; }
+command -v jq   >/dev/null || { echo "jq not found";   exit 1; }
+
+# ======= fetch URLs ======= #
+
+for group in $groups; do
+    group_name=$(basename $group)
+    page=1
+    while true; do
+        # fetch one page of up to 5 repos
+        repos_json=$(curl -sS \
+            -H "Authorization: token ${access_token}" \
+            "$api/$group/repos?limit=5&page=$page")
+
+        # extract clone URLs
+        urls=$(echo "$repos_json" | jq -r '.[].ssh_url')
+        [ -z "$urls" ] && break
+
+        for url in $urls; do
+            echo $url
+        done
+
+        page=$((page + 1))
+    done
+done
+
