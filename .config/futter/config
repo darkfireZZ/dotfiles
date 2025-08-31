@@ -1,6 +1,10 @@
 
 open-with firefox
 
+feed eaforum curl 'https://forum.effectivealtruism.org/feed.xml?view=frontpage-rss&karmaThreshold=150' | feed2urls
+feed lesswrong curl -A 'Mozilla/5.0' 'https://www.lesswrong.com/feed.xml?view=frontpage-rss&karmaThreshold=150' | feed2urls
 feed robtoews curl https://www.forbes.com/sites/robtoews/feed/ | feed2urls
+feed rustblog curl https://blog.rust-lang.org/feed.xml | feed2urls
 feed vis vis-events
 feed vmp vmp-events
+
