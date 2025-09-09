@@ -15,5 +15,5 @@ export RCLONE_CONFIG_PROTON_2FA=$(pass otp pub/proton/totp)
 
 export RESTIC_PASSWORD_COMMAND='pass priv/restic/password'
 
-restic -r "rclone:proton:${repo_path}" $@
+restic -r "rclone:proton:${repo_path}" "$@" || exit $?
 
