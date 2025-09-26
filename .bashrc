@@ -54,10 +54,10 @@ then
         PRIMARY="${RESET}${BOLD}${BLUE}"
         SECONDARY="${RESET}${GREEN}"
 
-        if [ $PWD = $HOME ]; then
+        if [ "$PWD" = "$HOME" ]; then
             DIRECTORY='~'
         else
-            DIRECTORY=$(basename $PWD)
+            DIRECTORY=$(basename "$PWD")
         fi
 
         PS1="$(printf '\n%s┌──(%s)-[%s]\n└─%s$%s ' \
