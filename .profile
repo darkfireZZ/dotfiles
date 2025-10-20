@@ -13,3 +13,10 @@ export PATH=$PATH:~/.bin
 export PATH=$PATH:~/.cargo/bin
 
 . ~/.bashrc
+
+# Auto-start X if on TTY1
+# This is at the end of the script so that environment variables are still set
+if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
+    exec startx
+fi
+
