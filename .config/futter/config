@@ -1,6 +1,7 @@
 
 open-with firefox
 
+feed dwarkesh curl 'https://www.youtube.com/feeds/videos.xml?channel_id=UCXl4i9dYBrFOabk0xGmbkRA' | feed2urls | grep --invert-match shorts
 feed eaforum curl 'https://forum.effectivealtruism.org/feed.xml?view=frontpage-rss&karmaThreshold=200' | feed2urls
 feed immich immich-announcements
 feed lesswrong curl -A 'Mozilla/5.0' 'https://www.lesswrong.com/feed.xml?view=frontpage-rss&karmaThreshold=200' | feed2urls
