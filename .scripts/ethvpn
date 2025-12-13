@@ -26,6 +26,7 @@ sudo --reset-timestamp --stdin openconnect \
     --useragent=AnyConnect \
     --usergroup student-net \
     --passwd-on-stdin \
+    --no-external-auth \
     https://sslvpn.ethz.ch \
     << EOF
 ${sys_password}
