@@ -1,6 +1,6 @@
 # These don't contain dotfiles
 /classes
-/org
+/lists
 /proj
 /refs
 
