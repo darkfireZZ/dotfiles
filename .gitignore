@@ -15,6 +15,7 @@
 /.ansible
 /.api
 /.bash_history
+/.bun
 /.cache
 /.cargo
 /.docker
@@ -29,6 +30,7 @@
 /.local
 /.mix
 /.mozilla
+/.npm
 /.openai_api_key
 /.pki
 /.proj
