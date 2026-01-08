@@ -20,5 +20,8 @@ git submodule update --init --recursive --remote --verbose
 log "Updating cargo packages..."
 cargo install-update --all --git
 
+log "Updating npm packages..."
+sudo npm update -g
+
 log_success "All updates completed successfully!"
 
