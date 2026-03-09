@@ -13,6 +13,7 @@ Owned by Nicola Bruhin.
 - You are working from Nicola's home directory: `/home/darkfire`.
 - Current projects are located in `~/proj`. A subdirectory usually corresponds to a project.
 - If looking for information specific to Nicola, (e.g. his background, current projects, interests, relevant websites), refer to `~/agent-context`.
+- Before working on a project, check relevant files in `~/agent-context`.
 - Run `agent-docmap` to discover documentation in `~/agent-context`.
 
 ## Coding
