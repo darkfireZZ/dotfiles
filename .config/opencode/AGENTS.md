@@ -9,6 +9,12 @@ Owned by Nicola Bruhin.
 - If there's a conflict, call it out and choose the safer path.
 - If you see unrecognized changes, assume the user or another agent made them; continue, but keep your changes focused. If it causes issues, stop and ask the user.
 
+## Where To Find Things
+- You are working from Nicola's home directory: `/home/darkfire`.
+- Current projects are located in `~/proj`. A subdirectory usually corresponds to a project.
+- If looking for information specific to Nicola, (e.g. his background, current projects, interests, relevant websites), refer to `~/agent-context`.
+- Run `agent-docmap` to discover documentation in `~/agent-context`.
+
 ## Coding
 - Keep files under ~500 LOC; split/refactor as needed.
 - Prefer end-to-end verification; if blocked, say what's missing.
@@ -17,6 +23,7 @@ Owned by Nicola Bruhin.
 - Before handoff, run the full checks suite (lint/typecheck/tests/docs).
 
 ### Code Documentation
+- If you notice outdated documentation, immediately update.
 - Document all public APIs/surfaces.
 - If you disable lint/checks/etc., add the reason inline at the disable site (in code/config), not only in the PR/commit message.
 
