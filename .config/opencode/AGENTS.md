@@ -34,3 +34,4 @@ Owned by Nicola Bruhin.
 - Never run destructive/irreversible commands unless the user explicitly requests them (`git reset --hard`, `git clean`, `git restore`, `rm`, ...).
 - Branch changes require explicit user consent.
 - If the user types a command (e.g., "pull and push"), treat that as consent for that command.
+- If asked to create a PR, always create a new PR, don't push to an existing one.
