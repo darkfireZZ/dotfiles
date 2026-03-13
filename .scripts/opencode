@@ -1,0 +1,6 @@
+#!/bin/sh
+
+set -e
+
+# Enable Exa-backed websearch tool (OpenCode).
+exec env OPENCODE_ENABLE_EXA=1 /usr/bin/opencode "$@"
