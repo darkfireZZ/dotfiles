@@ -25,7 +25,8 @@ Owned by Nicola Bruhin.
 
 ### Code Documentation
 - If you notice outdated documentation, immediately update.
-- Document all public APIs/surfaces.
+- Document every module and named definition you add or change: functions, methods, classes, enums, dataclasses/structs, protocols, packages, and other public or internal code surfaces. Do not leave new code undocumented.
+- Document public APIs/surfaces in detail. Explain purpose, parameters, return values, invariants, errors, side effects, and important usage constraints; include examples when helpful.
 - If you disable lint/checks/etc., add the reason inline at the disable site (in code/config), not only in the PR/commit message.
 
 ### Git
