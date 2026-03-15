@@ -24,7 +24,7 @@ Owned by Nicola Bruhin.
 - Before handoff, run the full checks suite (lint/typecheck/tests/docs).
 
 ### Code Documentation
-- If you notice outdated documentation, immediately update.
+- If you notice outdated documentation or code comments, immediately update.
 - Document every module and named definition you add or change: functions, methods, classes, enums, dataclasses/structs, protocols, packages, and other public or internal code surfaces. Do not leave new code undocumented.
 - Document public APIs/surfaces in detail. Explain purpose, parameters, return values, invariants, errors, side effects, and important usage constraints; include examples when helpful.
 - If you disable lint/checks/etc., add the reason inline at the disable site (in code/config), not only in the PR/commit message.
