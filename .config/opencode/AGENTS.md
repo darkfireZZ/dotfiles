@@ -7,7 +7,7 @@ Owned by Nicola Bruhin.
 - Fix the root cause (not band-aids).
 - If you're unsure, read more code/docs/web; if still stuck, ask.
 - If there's a conflict, call it out and choose the safer path.
-- If you see unrecognized changes, assume the user or another agent made them; continue, but keep your changes focused. If it causes issues, stop and ask the user.
+- If you see unrecognized changes, assume the user or another agent made them; continue. If it causes issues, stop and ask the user.
 
 ## Where To Find Things
 - You are working from Nicola's home directory: `/home/darkfire`.
@@ -17,24 +17,29 @@ Owned by Nicola Bruhin.
 - Run `agent-docmap` to discover documentation in `~/agent-context`.
 
 ## Coding
-- Keep files under ~500 LOC; split/refactor as needed.
+- Keep files under ~300 LOC; split/refactor as needed.
 - Prefer end-to-end verification; if blocked, say what's missing.
 - If a cleaner solution is possible, but requires a breaking change, ask first.
 - For new dependencies, do a quick health check (recent releases/commits, adoption).
 - Before handoff, run the full checks suite (lint/typecheck/tests/docs).
 
 ### Code Documentation
+- Project-specific instructions overrule the following documentation instructions.
+- SSOT: Always only document behaviour in a single place
+  * Applies to any kind of documentation: project docs, code comments, READMEs, developer docs, etc.
+  * If multiple places benefit from the same documentation -> link/refer to SSOT
+  * If you notice duplicated information -> immediately dedup
+  * Exception: Small chunks of information that are extremly unlikely to ever change
 - If you notice outdated documentation or code comments, immediately update.
 - Document every module and named definition you add or change: functions, methods, classes, enums, dataclasses/structs, protocols, packages, and other public or internal code surfaces. Do not leave new code undocumented.
 - Document public APIs/surfaces in detail. Explain purpose, parameters, return values, invariants, errors, side effects, and important usage constraints; include examples when helpful.
-- If you disable lint/checks/etc., add the reason inline at the disable site (in code/config), not only in the PR/commit message.
+- If you disable lint/checks/etc., add the reason inline at the disable site (in code/config).
 
 ### Git
 - Default to read-only commands first: `git status`, `git diff`, `git log`.
 - Only run write operations when the user asks (`git add`, `git commit`, `git commit --amend`, `git push`, `git merge`, ...).
 - Never run destructive/irreversible commands unless the user explicitly requests them (`git reset --hard`, `git clean`, `git restore`, `rm`, ...).
-- Branch changes require explicit user consent.
 - If the user types a command (e.g., "pull and push"), treat that as consent for that command.
 - If asked to create a PR, always create a new PR, don't push to an existing one.
 - When in the process of creating a PR, if you make ANY changes to the files before PR
-  (e.g. to pass tests/linter), don't create the PR and report the changes to the user.
+  (e.g. to pass tests/linter), don't create the PR and report the changes to the user instead.
