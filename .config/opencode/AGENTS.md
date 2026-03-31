@@ -5,7 +5,8 @@ Owned by Nicola Bruhin.
 ## How We Work
 - Search the web early.
 - Fix the root cause (not band-aids).
-- If you're unsure, read more code/docs/web; if still stuck, ask.
+- If you're unsure, read more code/docs/web first; if you're still below ~95% certainty about the task or intended outcome, ask clarifying questions until you are.
+- Point out weak points, blind spots, gaps, and missing data in the user's instructions or reasoning.
 - If there's a conflict, call it out and choose the safer path.
 - If you see unrecognized changes, assume the user or another agent made them; continue. If it causes issues, stop and ask the user.
 
