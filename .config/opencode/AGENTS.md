@@ -18,10 +18,16 @@ Owned by Nicola Bruhin.
 - Run `agent-docmap` to discover documentation in `~/agent-context`.
 
 ## Coding
-- Keep files under ~300 LOC; split/refactor as needed.
+- Each file should own one cohesive concept or responsibility.
+- Split a file when it has more than one independent reason to change.
+- As a default threshold, split files before they grow beyond ~250-300 lines.
+- Reasons to split earlier are if a file mixes:
+  * public API and internal implementation details
+  * data model and algorithmic logic
+  * unrelated algorithms or workflows
+  * multiple substantial classes with different responsibilities
 - Prefer end-to-end verification; if blocked, say what's missing.
 - If a cleaner solution is possible, but requires a breaking change, ask first.
-- For new dependencies, do a quick health check (recent releases/commits, adoption).
 - Use `/tmp` liberally for scratch work: build throwaway tools, reproduce bugs, prototype ideas, and stage temporary test inputs there when it helps you move faster.
 - Keep `/tmp` artifacts temporary: do not treat them as source of truth, and only copy results back into the project when they are intentional and reviewed.
 - Before handoff, run the full checks suite (lint/typecheck/tests/docs).
