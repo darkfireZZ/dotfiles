@@ -9,7 +9,7 @@ export PATH=~/.scripts:$PATH
 export PATH=~/.scripts/backup:$PATH
 # Manually installed binaries
 export PATH=$PATH:~/.bin
-export PATH=$PATH:~/.local/bin
+export PATH=~/.local/bin:$PATH
 # Programs installed using cargo
 export PATH=$PATH:~/.cargo/bin
 
