@@ -1,0 +1,17 @@
+# Credentials — never track
+.credentials.json
+
+# Per-machine ephemeral state
+history.jsonl
+backups/
+cache/
+debug/
+file-history/
+session-env/
+sessions/
+shell-snapshots/
+todos/
+
+# Session transcripts (per-machine, large, sensitive).
+# Leaves projects/*/memory/ trackable for persistent memories.
+projects/*/*.jsonl

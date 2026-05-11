@@ -1,0 +1,1 @@
+/home/darkfire/.config/agents/AGENTS.md

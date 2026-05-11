@@ -18,6 +18,7 @@
 /.bun
 /.cache
 /.cargo
+/.claude.json
 /.docker
 /.futter
 /.gnupg
