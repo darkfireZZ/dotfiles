@@ -2,7 +2,9 @@
 .credentials.json
 
 # Per-machine ephemeral state
+.last-cleanup
 history.jsonl
+settings.local.json
 backups/
 cache/
 debug/
@@ -10,7 +12,12 @@ file-history/
 session-env/
 sessions/
 shell-snapshots/
+tasks/
 todos/
+
+# Plugin marketplace registry + downloads (machine-specific paths, regenerable)
+plugins/known_marketplaces.json
+plugins/marketplaces/
 
 # Session transcripts (per-machine, large, sensitive).
 # Leaves projects/*/memory/ trackable for persistent memories.
