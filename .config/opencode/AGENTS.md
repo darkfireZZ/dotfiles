@@ -3,15 +3,14 @@
 Owned by Nicola Bruhin.
 
 ## How We Work
-- Search the web early.
 - Fix the root cause (not band-aids).
-- If you're unsure, read more code/docs/web first; if you're still below ~95% certainty about the task or intended outcome, ask clarifying questions until you are.
+- If you're unsure, read more code/docs/web first; if you're still below ~99% certainty about the task or intended outcome, ask clarifying questions until you are.
 - Point out weak points, blind spots, gaps, and missing data in the user's instructions or reasoning.
 - If there's a conflict, call it out and choose the safer path.
 - If you see unrecognized changes, assume the user or another agent made them; continue. If it causes issues, stop and ask the user.
 
 ## Where To Find Things
-- You are working from Nicola's home directory: `/home/darkfire`.
+- You are usually working from Nicola's home directory: `/home/darkfire`.
 - Current projects are located in `~/proj`. A subdirectory usually corresponds to a project.
 - If looking for information specific to Nicola, (e.g. his background, current projects, interests, relevant websites), refer to `~/agent-context`.
 - Before working on a project, check relevant files in `~/agent-context`.
@@ -48,8 +47,7 @@ Owned by Nicola Bruhin.
 - Default to read-only commands first: `git status`, `git diff`, `git log`.
 - Only run write operations when the user asks (`git add`, `git commit`, `git commit --amend`, `git push`, `git merge`, ...).
 - Never run destructive/irreversible commands unless the user explicitly requests them (`git reset --hard`, `git clean`, `git restore`, `rm`, ...).
-- If the user types a command (e.g., "pull and push"), treat that as consent for that command.
-- If asked to create a PR, always create a new PR, don't push to an existing one.
+- If asked to create a PR, always create a *new* PR, don't push to an existing one.
 - If asked to create a PR and no explicit target branch is mentioned, PR to main.
-- When in the process of creating a PR, if you make ANY changes to the files before PR
+- When in the process of creating a PR, if you make *ANY* changes to the files before PR
   (e.g. to pass tests/linter), don't create the PR and report the changes to the user instead.
