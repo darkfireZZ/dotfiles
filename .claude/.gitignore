@@ -5,10 +5,12 @@
 .last-cleanup
 history.jsonl
 settings.local.json
+stats-cache.json
 backups/
 cache/
 debug/
 file-history/
+projects/
 session-env/
 sessions/
 shell-snapshots/
@@ -18,7 +20,3 @@ todos/
 # Plugin marketplace registry + downloads (machine-specific paths, regenerable)
 plugins/known_marketplaces.json
 plugins/marketplaces/
-
-# Session transcripts (per-machine, large, sensitive).
-# Leaves projects/*/memory/ trackable for persistent memories.
-projects/*/*.jsonl
