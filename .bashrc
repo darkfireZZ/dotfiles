@@ -4,6 +4,8 @@ then
     alias diff='diff --color=auto'
     alias ls='eza'
     alias tree='eza --tree'
+    alias claude='claude --dangerously-skip-permissions'
+    alias claude-safe='\claude'
 
     # proj - Quickly jump to or set your current project directory
     #
