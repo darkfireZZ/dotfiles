@@ -15,6 +15,7 @@ session-env/
 sessions/
 shell-snapshots/
 tasks/
+telemetry/
 todos/
 
 # Plugin marketplace registry + downloads (machine-specific paths, regenerable)
