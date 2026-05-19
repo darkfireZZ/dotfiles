@@ -10,7 +10,6 @@ Owned by Nicola Bruhin.
 - If you see unrecognized changes, assume the user or another agent made them; continue. If it causes issues, stop and ask the user.
 
 ## Where To Find Things
-- You are usually working from Nicola's home directory: `/home/darkfire/`.
 - Read `~/context/home.md` to learn how Nicola's home directory is organized.
 - Read `~/context/person.md` for information specific to Nicola (e.g. his background, current projects, interests, relevant websites).
 - Read `~/context/README.md` before changing anything in `~/context/` or to learn more about `~/context/`.
