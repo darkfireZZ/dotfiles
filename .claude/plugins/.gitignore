@@ -1,0 +1,9 @@
+# Plugin marketplace registry + downloads (machine-specific paths, regenerable)
+known_marketplaces.json
+marketplaces/
+
+# Installed plugin records — machine-specific install paths, regenerable
+installed_plugins.json
+
+# Plugin catalog cache — regenerable
+plugin-catalog-cache.json

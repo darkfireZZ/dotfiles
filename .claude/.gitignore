@@ -17,7 +17,3 @@ shell-snapshots/
 tasks/
 telemetry/
 todos/
-
-# Plugin marketplace registry + downloads (machine-specific paths, regenerable)
-plugins/known_marketplaces.json
-plugins/marketplaces/
