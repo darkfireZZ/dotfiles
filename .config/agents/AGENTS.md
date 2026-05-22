@@ -41,10 +41,6 @@ work, not decorations added afterward.
 - Use `/tmp` liberally for scratch work when it helps you move faster, e.g. to
   build throwaway tools, reproduce bugs, prototype ideas, or stage temporary
   test inputs.
-- `git`: When I give you a task, but we have not committed the changes from a
-  previous task that is not directly related to the new task, ask me whether
-  you should commit the previous changes before you start working on the new
-  task.
 
 ## Where To Find Things
 
@@ -103,3 +99,9 @@ repeats what is obvious from the code.
   commands already provided by the project, such as its test, lint, format,
   type-check, or build commands.
 
+## Git
+
+- When I give you a task, but we have not committed the changes from a previous
+  task that is not directly related to the new task, ask me whether you should
+  commit the previous changes before you start working on the new task.
+- Do not create a commit unless I explicitly ask you to commit.
