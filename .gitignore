@@ -44,3 +44,20 @@
 /.wget-hsts
 /.Xauthority
 
+# Codex settings: keep durable config trackable, ignore local state/secrets.
+/.codex/auth.json
+/.codex/history.jsonl
+/.codex/installation_id
+/.codex/models_cache.json
+/.codex/version.json
+/.codex/.personality_migration
+/.codex/*.sqlite*
+/.codex/cache/
+/.codex/log/
+/.codex/memories/
+/.codex/sessions/
+/.codex/shell_snapshots/
+/.codex/rules/
+/.codex/tmp/
+/.codex/.tmp/
+/.codex/skills/.system/
