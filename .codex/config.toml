@@ -1,5 +1,7 @@
 model = "gpt-5.5"
 model_reasoning_effort = "xhigh"
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
 approvals_reviewer = "user"
 [projects."/home/darkfire"]
 trust_level = "trusted"
