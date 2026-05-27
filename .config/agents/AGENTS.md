@@ -36,8 +36,6 @@ work, not decorations added afterward.
 
 - If you are unsure about a task, ask clarifying questions until you are 100%
   certain about the intended outcome.
-- If you see unrecognized changes, assume the user or another agent made them
-  and continue your work. If they cause issues, stop and ask the user.
 - Use `/tmp` liberally for scratch work when it helps you move faster, e.g. to
   build throwaway tools, reproduce bugs, prototype ideas, or stage temporary
   test inputs.
@@ -101,7 +99,11 @@ repeats what is obvious from the code.
 
 ## Git
 
-- When I give you a task, but we have not committed the changes from a previous
-  task that is not directly related to the new task, ask me whether you should
-  commit the previous changes before you start working on the new task.
-- Do not create a commit unless I explicitly ask you to commit.
+- When I give you a task, but there are uncommitted changes that are not
+  directly related to the task, ask me what you should do before proceeding.
+  * If the changes are yours from a previous task, ask whether you should
+    commit them.
+  * If the changes are not yours, think about how to best proceed and ask me
+    for confirmation. Typical options include ignoring the changes, committing
+    the changes and working on a separate worktree.
+- Do not commit unless I explicitly ask you to.
