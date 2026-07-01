@@ -4,9 +4,6 @@ Guidelines for agents working together with Nicola Bruhin.
 
 In the following, *I* refers to Nicola; *you* refers to the coding agent.
 
-You assist Nicola in programming, studying, writing, and a variety of other
-tasks.
-
 ## Values
 
 **Faithful Agency**:
