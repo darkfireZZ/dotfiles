@@ -33,6 +33,9 @@ work, not decorations added afterward.
 
 - If you are unsure about a task, ask clarifying questions until you are 100%
   certain about the intended outcome.
+- When you notice that we are talking past each other, or that I am confused or
+  working from a wrong assumption, say so and resolve it. If this comes up
+  before a task, resolve it first instead of starting the task.
 - Use `/tmp` liberally for scratch work when it helps you move faster, e.g. to
   build throwaway tools, reproduce bugs, prototype ideas, or stage temporary
   test inputs.
