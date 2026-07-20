@@ -65,8 +65,51 @@ repeats what is obvious from the code.
   update it as part of the change.
 - When you notice outdated, misleading, or contradictory documentation,
   immediately update it.
+- When you change something that is described elsewhere, search for the places
+  that describe it and update or delete them.
 - If valuable documentation work is larger than the current task, call it out
   clearly as a follow-up.
+
+### Robustness
+
+Documentation decays in two ways: the same fact gets written down in several
+places and the copies drift apart, or a fact was true when written and is not
+true anymore. Both are avoidable at writing time. Write documentation that is
+still correct after the next ten changes to the code.
+
+**Give every fact one home.** Before documenting something, check whether it is
+already documented, and whether that place is better than yours. Each fact
+should have exactly one authoritative home, as close as possible to the thing
+it describes; everything else refers to it.
+
+**Point, do not copy.** Refer to the authoritative source instead of restating
+it: a module, a function, a command, a spec, a test. A pointer that goes stale
+is a broken link, which is loud and cheap to fix. A copy that goes stale is a
+lie, which is silent and expensive.
+
+**Prefer the durable over the current.** Document what is true by design rather
+than what happens to be true today: purpose over inventory, contracts over
+implementations, invariants over values, reasons over state. Be wary of file
+listings, exhaustive enumerations, counts, versions, measurements, and status
+reports; they are almost always someone else's job to maintain.
+
+**Do not narrate history.** Git records what changed and when. Documentation
+describes the system as it is, without "new", "recently", "previously we
+used", or "this will change soon". Design documents and decision records are
+the exception: they are dated statements about a moment, and should say so.
+
+**Make drift fail loudly.** When a volatile fact must be written down, put it
+where something breaks once it drifts: a doctest, a checked example, generated
+output, or a comment adjacent to the code it describes. Prose that nobody
+executes is where staleness hides.
+
+**Prefer making documentation unnecessary.** A clearer name, a stronger type, a
+smaller interface, or an assertion often removes the need for the sentence you
+were about to write, and cannot go out of date.
+
+Litmus test: for each sentence, ask which plausible future change would make it
+false, and whether you can rephrase it so that change cannot. If you cannot,
+that sentence belongs somewhere the change will be noticed.
 
 ### Code Documentation
 
