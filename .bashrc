@@ -32,10 +32,6 @@ then
         fi
     }
 
-    # Somehow mutt messes up my terminal colors. This is a workaround.
-    # https://github.com/neomutt/neomutt/issues/518
-    alias mutt='TERM=screen-256color mutt'
-
     source "$HOME/.config/up/up.sh"
 
     BASE16_SHELL="$HOME/.config/base16-shell"
