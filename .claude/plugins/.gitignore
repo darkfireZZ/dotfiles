@@ -7,3 +7,6 @@ installed_plugins.json
 
 # Plugin catalog cache — regenerable
 plugin-catalog-cache.json
+
+# Timestamp of the last in-use plugin sweep — local bookkeeping
+.last_inuse_sweep

@@ -3,13 +3,19 @@
 
 # Per-machine ephemeral state
 .last-cleanup
+.last-update-result.json
+daemon-auth-cooldown
+daemon-auth-status.json
+daemon.log
 history.jsonl
 settings.local.json
 stats-cache.json
 backups/
 cache/
+daemon/
 debug/
 file-history/
+jobs/
 projects/
 session-env/
 sessions/
