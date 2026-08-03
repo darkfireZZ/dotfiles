@@ -23,6 +23,7 @@
 /.docker
 /.futter
 /.gnupg
+/.gradle
 /.hex
 /.hunter
 /.ipython
