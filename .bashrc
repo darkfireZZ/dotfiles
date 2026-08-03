@@ -71,5 +71,12 @@ then
     }
 
     PROMPT_COMMAND='gen_prompt'
-fi
 
+    # direnv: per-directory environments.
+    # Must stay after PROMPT_COMMAND is assigned: the hook prepends itself,
+    # so an earlier eval would be overwritten rather than preserved.
+    if command -v direnv > /dev/null
+    then
+        eval "$(direnv hook bash)"
+    fi
+fi
