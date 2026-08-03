@@ -106,6 +106,11 @@ where something breaks once it drifts: a doctest, a checked example, generated
 output, or a comment adjacent to the code it describes. Prose that nobody
 executes is where staleness hides.
 
+**Name repositories, not checkouts.** A filesystem path outside the current
+repository — `~/proj/foo`, `../foo` — is true on one machine and false
+everywhere else. Refer to another repository by its canonical identity, its name
+or its remote URL. Inside a repository, repo-relative paths are the right thing.
+
 **Prefer making documentation unnecessary.** A clearer name, a stronger type, a
 smaller interface, or an assertion often removes the need for the sentence you
 were about to write, and cannot go out of date.
