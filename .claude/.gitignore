@@ -8,6 +8,7 @@ daemon-auth-cooldown
 daemon-auth-status.json
 daemon.log
 history.jsonl
+mcp-needs-auth-cache.json
 settings.local.json
 stats-cache.json
 backups/
