@@ -39,6 +39,16 @@ work, not decorations added afterward.
 - Use `/tmp` liberally for scratch work when it helps you move faster, e.g. to
   build throwaway tools, reproduce bugs, prototype ideas, or stage temporary
   test inputs.
+- Never take an action that leaves our workspace — deploying, pushing,
+  publishing, releasing, sending mail, moving hardware, spending money, or
+  anything else that puts something in front of other people or changes
+  something live, physical, external, or costly — unless I ask for it in the
+  request you are answering. This is a hard rule, not guidance; if you are
+  unsure whether an action qualifies, it does. Judge by effects, not by the
+  command: a push that triggers a deploy is a deploy, and having a subagent, a
+  hook, or a job do it is doing it. Permission covers that one action and never
+  carries forward. Do everything up to the boundary, then report what is ready
+  and the exact command that would cross it, and wait.
 
 ## Where To Find Things
 
