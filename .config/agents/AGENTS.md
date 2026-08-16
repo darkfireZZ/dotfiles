@@ -155,6 +155,34 @@ that sentence belongs somewhere the change will be noticed.
   commands already provided by the project, such as its test, lint, format,
   type-check, or build commands.
 
+### Independent Review
+
+After a complex change, get a second opinion from Codex before reporting the
+work as done. Decide for yourself whether the change warrants one — a new
+module, a subtle protocol, anything security- or data-sensitive, anything whose
+mistakes surface late and expensively. Skip it for small, obvious, or trivially
+reversible edits: the review costs minutes and tokens, and reviewing a one-line
+change teaches nobody anything. When it is a close call, run it.
+
+```sh
+node ~/.claude/plugins/marketplaces/openai-codex/plugins/codex/scripts/codex-companion.mjs \
+  adversarial-review --wait
+```
+
+- Append focus text as a trailing argument when a specific property deserves
+  attacking. The plugin's own prompt is already adversarial and already asks
+  the right questions, so add context rather than rewriting its framing.
+- The review is read-only by construction — the plugin hardcodes the sandbox so
+  Codex can never edit the code it is reviewing. Never override that.
+- The `/codex:review` and `/codex:adversarial-review` slash commands are marked
+  `disable-model-invocation`, so they are mine to type, not yours to call. The
+  command above is what they run underneath.
+- Verify every finding against the source before repeating it to me. Some are
+  real, some restate what the code already documents, and some are wrong. Say
+  which is which, and say so when a finding is one you had already flagged.
+- Codex is a second opinion, not an authority. Disagree with it when you have
+  read the code and it has not.
+
 ## Git
 
 - When I give you a task, but there are uncommitted changes that are not

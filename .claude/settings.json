@@ -2,7 +2,22 @@
   "model": "opus[1m]",
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": true,
-    "rust-analyzer-lsp@claude-plugins-official": true
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "codex@openai-codex": true
+  },
+  "extraKnownMarketplaces": {
+    "openai-codex": {
+      "source": {
+        "source": "github",
+        "repo": "openai/codex-plugin-cc"
+      }
+    }
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node /home/darkfire/.claude/plugins/marketplaces/openai-codex/plugins/codex/scripts/codex-companion.mjs *)",
+      "Bash(node ~/.claude/plugins/marketplaces/openai-codex/plugins/codex/scripts/codex-companion.mjs *)"
+    ]
   },
   "skipDangerousModePermissionPrompt": true
 }
