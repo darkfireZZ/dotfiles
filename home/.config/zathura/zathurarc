@@ -1,0 +1,4 @@
+# Send mouse-selected text to the CLIPBOARD selection, which Ctrl+V pastes,
+# instead of zathura's default of PRIMARY, which only middle click pastes.
+# Copying out of a PDF then behaves like copying out of anything else.
+set selection-clipboard clipboard
