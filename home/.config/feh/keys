@@ -1,3 +1,4 @@
+# Only the actions named here change; everything else keeps feh's defaults.
 
 # zoom
 zoom_in plus
@@ -21,16 +22,11 @@ scroll_up K
 scroll_left H
 scroll_right L
 
-# Anti-alias the image.  Opens the currently selected image in thumbnail mode.
-render Return R
-
 # closing/exiting
 close q
 
-# actions
-action_0 S-Return
-
 # unset these keybinds
+action_0
 action_1
 action_2
 action_3

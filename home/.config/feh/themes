@@ -1,0 +1,7 @@
+# --image-bg black   fills transparent parts of an image and the window around
+#                    it; feh's default here is a checkerboard
+# --recursive        expands a directory argument into everything beneath it
+# --scale-down       shrinks an image larger than the window to fit it; ignored
+#                    in fullscreen and thumbnail list mode
+# --scroll-step 40   pixels moved per scroll keypress, twice feh's default of 20
+feh --image-bg black --recursive --scale-down --scroll-step 40
