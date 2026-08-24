@@ -1,0 +1,10 @@
+# GNU readline's configuration. Everything linked against readline reads it, so
+# vi editing set here applies to gdb, psql and the python REPL as well as to
+# the shell.
+
+set editing-mode vi
+
+# clear-screen is bound to C-l by default in the emacs and vi-command keymaps
+# but not in vi-insert, so choosing vi mode above loses it while typing.
+set keymap vi-insert
+"\C-l": clear-screen
