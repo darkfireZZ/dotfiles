@@ -1,0 +1,70 @@
+# Session environment, in POSIX sh.
+#
+# This file is read once at the start of a session: by the login shell, by sh
+# and dash as well as bash, and by display managers before they launch a
+# desktop. It therefore holds what is inherited and must be set exactly once -
+# environment variables, PATH, session startup. Things a shell has to establish
+# for itself, because no child process inherits them - aliases, functions, the
+# prompt - live in .bashrc, which this file sources at the end.
+#
+# Two rules follow from who reads it. It cannot use bash syntax, and everything
+# in it has to survive running twice, because login shells nest.
+
+# Prepend to PATH if the directory exists and is not already listed, so that a
+# nested login shell does not grow PATH.
+prepend_path() {
+    [ -d "$1" ] || return 0
+    case ":$PATH:" in
+        *":$1:"*) return 0 ;;
+    esac
+    PATH=$1:$PATH
+}
+
+# Neither directory is on every system's default PATH
+prepend_path "$HOME/.cargo/bin"
+prepend_path "$HOME/.local/bin"
+export PATH
+unset -f prepend_path
+
+# Pick tools after PATH is complete, so that anything installed into the
+# directories above can be found here.
+
+# The first editor that exists wins. If none does, EDITOR stays unset.
+for candidate in nvim vim nano
+do
+    if command -v "$candidate" > /dev/null
+    then
+        EDITOR=$candidate
+        export EDITOR
+        break
+    fi
+done
+unset candidate
+
+# VISUAL once meant a full-screen editor as opposed to a line editor, a
+# distinction that died with printing terminals. Every candidate above is
+# full-screen, so the two variables say the same thing.
+if [ -n "$EDITOR" ]
+then
+    VISUAL=$EDITOR
+    export VISUAL
+fi
+
+# The first pager that exists wins. If none does, PAGER stays unset.
+if command -v bat > /dev/null
+then
+    PAGER='bat --plain'
+    export PAGER
+elif command -v less > /dev/null
+then
+    PAGER=less
+    export PAGER
+fi
+
+# A login shell reads this file and not .bashrc, so without this an interactive
+# login - a tty, ssh, su - would have no aliases and no prompt. Guarded because
+# sh and dash read this file too and cannot parse what .bashrc contains.
+if [ -n "$BASH_VERSION" ] && [ -r "$HOME/.bashrc" ]
+then
+    . "$HOME/.bashrc"
+fi
