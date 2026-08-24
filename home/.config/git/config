@@ -1,0 +1,10 @@
+[alias]
+	d = "diff"
+	s = "status"
+
+[init]
+	defaultBranch = "main"
+
+[user]
+	email = "mail@nicolabruhin.com"
+	name = "Nicola Bruhin"
