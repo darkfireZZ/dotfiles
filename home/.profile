@@ -20,9 +20,11 @@ prepend_path() {
     PATH=$1:$PATH
 }
 
-# Neither directory is on every system's default PATH
+# None of these is on every system's default PATH
 prepend_path "$HOME/.cargo/bin"
 prepend_path "$HOME/.local/bin"
+# Last prepended ends up first, so our own commands win over installed ones.
+prepend_path "$HOME/.scripts"
 export PATH
 unset -f prepend_path
 
