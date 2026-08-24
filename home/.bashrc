@@ -1,11 +1,26 @@
+# What a shell offers the person typing into it: aliases, helper functions, the
+# prompt. All of it is for a human at a terminal; none of it changes how the
+# programs that shell runs behave. The environment that does is set once per
+# session in .profile.
+#
+# The interactive guard is load bearing. Bash also reads this file for
+# non-interactive commands whose standard input is a socket, which is how sshd
+# runs them, and anything printed on that path makes rsync and scp fail with
+# "protocol version mismatch -- is your shell clean?".
 
 if [[ $- == *i* ]]
 then
     alias diff='diff --color=auto'
-    alias ls='eza'
-    alias tree='eza --tree'
     alias claude='claude --dangerously-skip-permissions'
     alias claude-safe='\claude'
+
+    # Shadow ls and tree only where eza exists, so that a machine without it
+    # keeps the commands it does have.
+    if command -v eza > /dev/null
+    then
+        alias ls='eza'
+        alias tree='eza --tree'
+    fi
 
     # proj - Quickly jump to or set your current project directory
     #
@@ -13,10 +28,11 @@ then
     #   proj                # Change directory to the previously saved project directory
     #   proj <directory>    # Save <directory> as the current project directory
     proj() {
+        local proj_dir
         if [ "$#" -eq 0 ]; then
             proj_dir=$(cat ~/.proj 2> /dev/null)
             if [ "$proj_dir" ]; then
-                cd "$proj_dir"
+                cd "$proj_dir" || return
             else
                 echo "error: could not determine proj directory" >&2
             fi
@@ -32,26 +48,21 @@ then
         fi
     }
 
-    source "$HOME/.config/up/up.sh"
-
-    BASE16_SHELL="$HOME/.config/base16-shell"
-    if [[ -s "$BASE16_SHELL/profile_helper.sh" ]]
-    then
-        source "$BASE16_SHELL/profile_helper.sh"
-    fi
-
-    USERNAME=$(whoami)
-    HOSTNAME=$(cat /etc/hostname)
-
     gen_prompt() {
-        RESET='\033[0m'
-        BOLD='\033[1m'
-        GREEN='\033[32m'
-        BLUE='\033[34m'
+        # \[ and \] tell bash that what they enclose takes up no space on
+        # screen. Without them it counts the escapes as printed characters,
+        # overestimates how wide the prompt is, and readline puts the cursor in
+        # the wrong place once a typed line approaches the width of the
+        # terminal.
+        local RESET='\[\033[0m\]'
+        local BOLD='\[\033[1m\]'
+        local GREEN='\[\033[32m\]'
+        local BLUE='\[\033[34m\]'
 
-        PRIMARY="${RESET}${BOLD}${BLUE}"
-        SECONDARY="${RESET}${GREEN}"
+        local PRIMARY="${RESET}${BOLD}${BLUE}"
+        local SECONDARY="${RESET}${GREEN}"
 
+        local DIRECTORY
         if [ "$PWD" = "$HOME" ]; then
             DIRECTORY='~'
         else
@@ -60,7 +71,7 @@ then
 
         PS1="$(printf '\n%s┌──(%s)-[%s]\n└─%s$%s ' \
           "${SECONDARY}" \
-          "${PRIMARY}${USERNAME}@${HOSTNAME}${SECONDARY}" \
+          "${PRIMARY}${USER}@${HOSTNAME}${SECONDARY}" \
           "${RESET}${DIRECTORY}${SECONDARY}" \
           "${PRIMARY}" \
           "${RESET}")"
