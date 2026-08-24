@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# Generate an image via OpenAI's gpt-image-2 through the codex CLI.
+# Uses the logged-in ChatGPT subscription — no API key required.
+#
+# Usage: gpt-image-2 "<prompt>" <output.png> [--size WxH]
+#
+# If --size is omitted, the model picks its own dimensions.
+# Works on macOS, Linux, and Windows (Git Bash or WSL).
+#
+# Vendored from github.com/oakplank/gpt-image-bridge @ 87f4945 (MIT, Copyright
+# (c) 2026 Jacob; local changes Copyright (c) 2026 Nicola Bruhin — see
+# ../LICENSE). Local changes: the codex log is written inside the private 0700
+# workdir rather than beside it, and the finished image is staged and renamed
+# rather than copied onto the output path. Rationale at each site below.
+
+set -euo pipefail
+
+if [[ $# -lt 2 ]]; then
+  echo "usage: gpt-image-2 \"<prompt>\" <output.png> [--size WxH]" >&2
+  exit 2
+fi
+
+prompt="$1"
+out="$2"
+shift 2
+
+size=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --size) size="$2"; shift 2 ;;
+    *) echo "gpt-image-2: unknown arg: $1" >&2; exit 2 ;;
+  esac
+done
+
+if ! command -v codex >/dev/null 2>&1; then
+  echo "gpt-image-2: codex CLI not found on PATH. Install it ('brew install codex' or 'npm install -g @openai/codex') and run 'codex login'." >&2
+  exit 127
+fi
+
+out_dir="$(cd "$(dirname "$out")" 2>/dev/null && pwd)" || {
+  echo "gpt-image-2: output dir does not exist: $(dirname "$out")" >&2
+  exit 2
+}
+out="$out_dir/$(basename "$out")"
+
+size_line=""
+if [[ -n "$size" ]]; then
+  size_line="
+SIZE: ${size}"
+fi
+
+# Codex runs under a workspace-write sandbox: it can only write inside its own
+# working directory, so it must not be handed the final output path (which may
+# be outside the workspace, or in a path format its shell doesn't parse).
+# Instead it saves the image into a private temp workdir and the wrapper does
+# the final copy, which no sandbox restricts.
+workdir="$(mktemp -d "${TMPDIR:-/tmp}/gpt-image-2.XXXXXX")"
+# The log holds the full prompt and codex's output, so it lives inside the
+# 0700 workdir: beside it in a shared /tmp it would be world-readable, and a
+# local attacker racing the redirect could point that predictable path at a
+# file of ours and have it truncated. Upstream keeps the log outside so a
+# scanner pinning it open on Windows cannot block removing the workdir, but
+# cleanup below is already best-effort, so that failure mode is covered anyway.
+log="$workdir/codex.log"
+
+# On Windows (Git Bash), codex is a native binary that can't resolve POSIX
+# paths like /tmp/... — hand it a C:/-style path instead.
+codex_workdir="$workdir"
+if command -v cygpath >/dev/null 2>&1; then
+  codex_workdir="$(cygpath -m "$workdir")"
+fi
+
+full_prompt="Use your image_generation tool (gpt-image-2) to create an image.
+
+PROMPT: ${prompt}${size_line}
+
+Requirements:
+- You MUST call the image_generation tool.
+- Do NOT write a Python script, shell out to curl, or fabricate a PNG any other way.
+- After the tool produces the image, save the PNG as out.png in your current working directory. Use the relative path out.png, not an absolute path.
+- Reply with only the file name of the saved PNG, nothing else."
+
+if ! codex exec --skip-git-repo-check -s workspace-write -C "$codex_workdir" "$full_prompt" </dev/null >"$log" 2>&1; then
+  echo "gpt-image-2: codex exec failed. Last 30 lines of log:" >&2
+  tail -n 30 "$log" >&2
+  echo "(full log: $log)" >&2
+  exit 1
+fi
+
+img="$workdir/out.png"
+if [[ ! -f "$img" ]]; then
+  # Codex occasionally picks its own file name; fall back to the newest PNG.
+  img="$(ls -t "$workdir"/*.png 2>/dev/null | head -n 1 || true)"
+fi
+
+if [[ -z "$img" || ! -f "$img" ]]; then
+  echo "gpt-image-2: codex finished but produced no PNG in $workdir. Last 30 lines of log:" >&2
+  tail -n 30 "$log" >&2
+  echo "(full log: $log)" >&2
+  exit 1
+fi
+
+if [[ -d "$out" ]]; then
+  echo "gpt-image-2: output path is a directory: $out" >&2
+  exit 2
+fi
+
+# Publish by staging beside the target and renaming over it, rather than
+# copying onto the path directly. `cp` follows a symlink at the destination,
+# so a throwaway path in a shared /tmp that another local user pre-created as
+# a link to one of our own files would be written through. `mv` replaces the
+# link itself. The rename is also atomic, so an interrupted or short write can
+# never leave a half-written image where a good one used to be.
+staged="$(mktemp "$out_dir/.gpt-image-2.XXXXXX")"
+trap 'rm -f "$staged"' EXIT
+cp "$img" "$staged"
+chmod 644 "$staged"  # mktemp creates 0600; publish the mode a plain cp would
+mv -f "$staged" "$out"
+trap - EXIT
+
+# Cleanup is best-effort: a pinned temp file must never turn a successful
+# generation into a reported failure. On the failure paths above the workdir is
+# deliberately left behind, so its log is still there to read.
+rm -rf "$workdir" 2>/dev/null || true
+echo "$out"
