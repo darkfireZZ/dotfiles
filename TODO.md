@@ -14,3 +14,22 @@ then rewrite or replace it.
 
 Everything under `unmigrated/` still has to be reviewed and moved into `home/`,
 or dropped. The directory goes when it is empty, and the migration is done.
+
+## Decide what a symbolic link under `home/` means
+
+A link is copied into the store verbatim and `$HOME` is linked to that copy, so
+a relative target resolves inside the store tree: against a read-only duplicate
+if it names something `home/` also provides, and against nothing at all if it
+does not. Neither is likely to be what the link was written to mean.
+
+Nothing under `home/` is a link yet, so nothing is broken. `.claude/skills` and
+`.config/opencode/skills` in `unmigrated/` are, which makes this a blocker for
+migrating them rather than a hypothetical.
+
+## Point this machine's flake at the repository, not at a checkout
+
+`~/.config/home-manager/flake.nix` instantiates `lib.mkHome` for this account,
+and takes the dotfiles as `path:` into the working checkout because the
+home-manager support is still on an unpublished branch. Once that branch is
+published the input becomes the repository's own URL, and the file stops being
+true of exactly one directory on exactly one machine.

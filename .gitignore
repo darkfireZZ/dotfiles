@@ -47,3 +47,7 @@
 /.viminfo
 /.wget-hsts
 /.Xauthority
+
+# Build output of `nix build`
+/result
+/result-*

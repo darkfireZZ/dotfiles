@@ -20,6 +20,11 @@ prepend_path() {
     PATH=$1:$PATH
 }
 
+# Where home-manager installs what it manages. Nix's installer normally
+# arranges this by appending to this file, which it cannot do once the file is
+# a read-only symlink into the store.
+prepend_path "$HOME/.nix-profile/bin"
+
 # None of these is on every system's default PATH
 prepend_path "$HOME/.cargo/bin"
 prepend_path "$HOME/.local/bin"
