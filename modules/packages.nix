@@ -3,11 +3,11 @@
 # `pkgs` is the consumer's, never one this repository pins, so each machine
 # resolves these names against the nixpkgs it already trusts.
 #
-# What belongs here: a program that works regardless of what the machine is.
-# What does not: anything that only makes sense given what the machine is — a
-# display server, a kernel module, a daemon — which is the system's to install;
-# and a project's toolchain, whose version its own build should pin rather than
-# inherit from whoever happens to be typing.
+# What belongs here: a program that is the same program on any operating system,
+# so that installing these dotfiles anywhere brings it along. What does not:
+# what the machine itself provides — a display server, a kernel module, a daemon
+# — and a project's toolchain, whose version its own build should pin rather
+# than inherit from whoever happens to be typing.
 { pkgs, ... }:
 
 {
@@ -18,6 +18,7 @@
     direnv
     eza
     feh
+    firefox
     gh
     git
     htop
@@ -32,6 +33,7 @@
     restic
     ripgrep
     shellcheck
+    signal-desktop
     tokei
     traceroute
     typst
