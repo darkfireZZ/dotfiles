@@ -73,6 +73,12 @@ user_pref("identity.fxaccounts.toolbar.enabled", false);
 // and nothing built here can be signed.
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 
+// Tell web pages the reader prefers dark, which is what the Dark option under
+// Website appearance sets. Separate from the color scheme above: that one is
+// the browser's own furniture, this one is a request every site is free to
+// honour, ignore, or not have an answer for.
+user_pref("layout.css.prefers-color-scheme.content-override", 0);
+
 // Set the interface language to English.
 user_pref("intl.locale.requested", "en-US");
 
