@@ -65,6 +65,9 @@ user_pref("browser.toolbars.bookmarks.visibility", "never");
 user_pref("browser.toolbars.bookmarks.showOtherBookmarks", false);
 user_pref("sidebar.visibility", "hide-launcher");
 
+// Remove the account button from the toolbar.
+user_pref("identity.fxaccounts.toolbar.enabled", false);
+
 // Set the interface language to English.
 user_pref("intl.locale.requested", "en-US");
 
