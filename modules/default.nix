@@ -15,6 +15,7 @@
 {
   imports = [
     ./files.nix
+    ./firefox.nix
     ./packages.nix
     ./theme
   ];

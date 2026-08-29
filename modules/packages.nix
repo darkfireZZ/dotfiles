@@ -18,7 +18,6 @@
     direnv
     eza
     feh
-    firefox
     gh
     git
     htop
