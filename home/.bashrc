@@ -1,7 +1,7 @@
-# What a shell offers the person typing into it: aliases, helper functions, the
-# prompt. All of it is for a human at a terminal; none of it changes how the
-# programs that shell runs behave. The environment that does is set once per
-# session in .profile.
+# What a shell offers the person typing into it: the colors of the terminal,
+# aliases, helper functions, the prompt. All of it is for a human at a
+# terminal; none of it changes how the programs that shell runs behave. The
+# environment that does is set once per session in .profile.
 #
 # The interactive guard is load bearing. Bash also reads this file for
 # non-interactive commands whose standard input is a socket, which is how sshd
@@ -10,6 +10,12 @@
 
 if [[ $- == *i* ]]
 then
+    # Tinted-theming color scheme for the terminal.
+    if [[ -r ~/.config/tinted-theming/terminal.sh ]]
+    then
+        . ~/.config/tinted-theming/terminal.sh
+    fi
+
     alias diff='diff --color=auto'
     alias claude='claude --dangerously-skip-permissions'
     alias claude-safe='\claude'

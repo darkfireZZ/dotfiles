@@ -1,9 +1,11 @@
 # The dotfiles as a home-manager module.
 #
-# Deliberately free of flake inputs. A module is a function: `pkgs` and `lib`
+# Nothing here names a flake input. A module is a function: `pkgs` and `lib`
 # arrive from whoever imports it, so the same module serves this repository's
 # own `homeConfigurations` and a NixOS machine elsewhere, each resolving
-# packages against the nixpkgs it already trusts.
+# packages against the nixpkgs it already trusts. A source that no nixpkgs
+# provides arrives the same way, as an argument `homeModules.default` fills in
+# from what the flake pins.
 #
 # Split so that an optional layer can be added later without restructuring:
 # everything here is meant to be wanted on every machine, and anything that is
@@ -14,6 +16,7 @@
   imports = [
     ./files.nix
     ./packages.nix
+    ./theme
   ];
 
   home.stateVersion = lib.mkDefault "26.05";

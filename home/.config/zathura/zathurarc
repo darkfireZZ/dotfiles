@@ -2,3 +2,6 @@
 # instead of zathura's default of PRIMARY, which only middle click pastes.
 # Copying out of a PDF then behaves like copying out of anything else.
 set selection-clipboard clipboard
+
+# Color scheme
+include colors

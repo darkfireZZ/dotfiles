@@ -1,0 +1,45 @@
+# {{scheme-name}}, built from the scheme these dotfiles carry.
+# Included from zathurarc; edit the scheme or this template, not the output.
+
+# The document and the space around it.
+set default-bg              "#{{base00-hex}}"
+set default-fg              "#{{base05-hex}}"
+set render-loading-bg       "#{{base00-hex}}"
+set render-loading-fg       "#{{base05-hex}}"
+set recolor-lightcolor      "#{{base00-hex}}"
+set recolor-darkcolor       "#{{base05-hex}}"
+
+# The status and input bars along the bottom.
+set statusbar-bg            "#{{base01-hex}}"
+set statusbar-fg            "#{{base05-hex}}"
+set inputbar-bg             "#{{base00-hex}}"
+set inputbar-fg             "#{{base05-hex}}"
+
+# Search results: the ones found, and the one the cursor is on. A highlight is
+# filled over the page and zathura takes how much it covers from the color's
+# own alpha, so an opaque color would hide the text it is meant to mark. The
+# foreground is for text zathura draws over a highlight itself, such as the
+# numbers on links, and is opaque because nothing is under it.
+set highlight-color         "rgba({{base0A-rgb-r}},{{base0A-rgb-g}},{{base0A-rgb-b}},0.5)"
+set highlight-active-color  "rgba({{base0D-rgb-r}},{{base0D-rgb-g}},{{base0D-rgb-b}},0.5)"
+set highlight-fg            "#{{base00-hex}}"
+
+# The completion list and the document index.
+set completion-bg           "#{{base01-hex}}"
+set completion-fg           "#{{base05-hex}}"
+set completion-group-bg     "#{{base00-hex}}"
+set completion-group-fg     "#{{base0D-hex}}"
+set completion-highlight-bg "#{{base0D-hex}}"
+set completion-highlight-fg "#{{base00-hex}}"
+set index-bg                "#{{base01-hex}}"
+set index-fg                "#{{base05-hex}}"
+set index-active-bg         "#{{base0D-hex}}"
+set index-active-fg         "#{{base00-hex}}"
+
+# Notifications, which say what happened by color as much as by text.
+set notification-bg         "#{{base0B-hex}}"
+set notification-fg         "#{{base00-hex}}"
+set notification-warning-bg "#{{base0A-hex}}"
+set notification-warning-fg "#{{base00-hex}}"
+set notification-error-bg   "#{{base08-hex}}"
+set notification-error-fg   "#{{base00-hex}}"

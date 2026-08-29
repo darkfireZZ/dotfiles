@@ -8,6 +8,13 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # A source rather than a flake: the templates that modules/theme builds the
+    # terminal's colors from.
+    tinted-shell = {
+      url = "github:tinted-theming/tinted-shell";
+      flake = false;
+    };
   };
 
   outputs =
@@ -15,6 +22,7 @@
       self,
       nixpkgs,
       home-manager,
+      tinted-shell,
       ...
     }:
     {
@@ -26,11 +34,21 @@
       # nothing else runs home-manager at all.
       #
       # `pkgs` comes from the importer, so packages resolve against the nixpkgs
-      # it already trusts. Its lock file still gains nodes for the nixpkgs and
-      # home-manager pinned here, though; point those at its own with
+      # it already trusts. Its lock file still gains nodes for what is pinned
+      # here, though; point nixpkgs at its own with
       #
       #   dotfiles.inputs.nixpkgs.follows = "nixpkgs";
-      homeModules.default = ./modules;
+      #
+      # A module rather than the bare directory, because the sources under
+      # `inputs` that no nixpkgs provides have to reach the modules somehow.
+      # Handing them over here rather than asking the importer for them is what
+      # keeps importing this a matter of naming it and nothing else.
+      homeModules.default =
+        { ... }:
+        {
+          imports = [ ./modules ];
+          _module.args = { inherit tinted-shell; };
+        };
 
       # Builds a whole configuration for one account, for machines where
       # nothing else runs home-manager.
