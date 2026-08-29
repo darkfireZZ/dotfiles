@@ -1,17 +1,39 @@
 # Firefox config.
 #
 # Everything else about this browser lives under `home/.mozilla/firefox/`, as
-# files a machine without Nix can use too. The default search engine cannot:
-# Firefox keeps it in the profile's binary settings, signed with a hash salted
-# by the profile directory's name, and discards any value it did not write
-# itself. An enterprise policy is the supported way to state one, and Firefox
-# reads policies from beside the binary rather than from `$HOME` — so a policy
-# can only be attached to the package, which is what this module does.
+# files a machine without Nix can use too. What is here is what cannot be a
+# file. The default search engine, because Firefox keeps it in the profile's
+# binary settings signed with a hash salted by the profile directory's name,
+# and discards any value it did not write itself. The add-ons, because a list
+# of them is something Firefox accepts only as an enterprise policy. And a
+# policy is read from beside the binary rather than from `$HOME`, so it can
+# only be attached to the package, which is what this module does.
 #
-# The cost is that the search engine follows the browser installed from here.
-# Where these dotfiles are deployed but Firefox comes from elsewhere, it has to
-# be chosen by hand.
+# The cost is that both follow the browser installed from here. Where these
+# dotfiles are deployed but Firefox comes from elsewhere, both have to be set
+# up by hand.
 { pkgs, ... }:
+
+let
+  # An add-on installed from addons.mozilla.org, named by its slug there, with
+  # its button in `area`: "navbar" for the toolbar itself, "menupanel" for the
+  # panel behind the puzzle-piece button. Stated for every add-on rather than
+  # left to the manifest, so that where a button goes is this repository's
+  # decision and not its author's.
+  #
+  # `area` decides where a button is placed the first time it is placed and
+  # never again — a profile that already has one remembers where it was put.
+  #
+  # The version is deliberately not pinned. What this repository decides is
+  # which add-ons a browser has, not which build of one it runs: an add-on
+  # updates itself from the same place whatever is written here, and a security
+  # fix should not wait for a flake update.
+  fromAMO = slug: area: {
+    installation_mode = "force_installed";
+    install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+    default_area = area;
+  };
+in
 
 {
   home.packages = [
@@ -37,6 +59,15 @@
         ];
         # No SuggestURLTemplate — search suggestions are off, see
         # `home/.mozilla/firefox/default/user.js`.
+      };
+
+      # Add-ons, keyed by the identifier their manifest declares. Force-installed
+      # rather than merely offered, for the same reason the files under `home/`
+      # are deployed read-only: what a machine has is decided here, and turning
+      # one off is an edit to this file.
+      extraPolicies.ExtensionSettings = {
+        "uBlock0@raymondhill.net" = fromAMO "ublock-origin" "navbar";
+        "{7be2ba16-0f1e-4d93-9ebc-5164397477a9}" = fromAMO "videospeed" "navbar";
       };
     })
   ];
