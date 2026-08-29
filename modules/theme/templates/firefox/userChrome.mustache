@@ -1,0 +1,122 @@
+/* {{scheme-name}}, built from the scheme these dotfiles carry.
+ * Loaded as the profile's userChrome.css; edit the scheme or the template, not
+ * the output.
+ *
+ * Almost all of this sets a variable rather than selecting something. Some are
+ * the variables a theme manifest key maps to; the rest are Firefox's own
+ * design tokens, named where a theme key does not reach the surface in
+ * question. Either way, which surfaces a variable reaches stays Firefox's
+ * business rather than this file's, and nothing here names an id or a class —
+ * the part of a userChrome.css that a release usually breaks. The single rule
+ * that names an element at all is at the bottom, and says why.
+ *
+ * A theme add-on would be the supported way to say all this, and is not
+ * available: Firefox requires add-ons to be signed by addons.mozilla.org, and
+ * a scheme built here has nobody to sign it.
+ *
+ * Which is also why nothing here sets the --lwt-* variables, the ones a theme
+ * add-on would be setting. Every rule that reads them is written against
+ * :root[lwtheme], an attribute Firefox sets only when such a theme is
+ * installed. Without one they are variables nobody reads.
+ *
+ * !important throughout because Firefox writes these same variables as inline
+ * styles on the window, and an author rule only outranks one of those when it
+ * says so.
+ */
+
+:root {
+  /* Firefox's own chrome is written as `color-scheme: light dark`, so every
+   * light-dark() in it resolves from the system's preference — which has
+   * nothing to do with the scheme this file carries. Naming the scheme's
+   * variant makes them resolve to match instead. Without it the small
+   * surfaces Firefox colors that way stay light against a dark palette: the
+   * search engine button in the address bar is one. */
+  color-scheme: {{scheme-variant}} !important;
+
+  /* The strip the tabs sit on. Every element up there is transparent, so what
+   * shows through is the window's own background: Firefox paints it from a
+   * system color, which is why a palette that only reached the toolbars left
+   * this half of the browser looking untouched. */
+  background-color: #{{base00-hex}} !important;
+  --toolbox-background-color: #{{base00-hex}} !important;
+  --toolbox-background-color-inactive: #{{base00-hex}} !important;
+  --toolbox-text-color: #{{base05-hex}} !important;
+  --toolbox-text-color-inactive: #{{base04-hex}} !important;
+
+  /* The toolbar holding the address bar. The selected tab takes the same
+   * background so that it reads as continuous with what it opens onto. */
+  --toolbar-background-color: #{{base01-hex}} !important;
+  --toolbar-text-color: #{{base05-hex}} !important;
+  --tab-background-color-selected: #{{base01-hex}} !important;
+  --tab-selected-textcolor: #{{base05-hex}} !important;
+  --tab-loading-fill: #{{base0D-hex}} !important;
+
+  /* The address bar, at rest and while typing in it. */
+  --toolbar-field-background-color: #{{base00-hex}} !important;
+  --toolbar-field-text-color: #{{base05-hex}} !important;
+  --toolbar-field-border-color: #{{base02-hex}} !important;
+  --toolbar-field-background-color-focus: #{{base00-hex}} !important;
+  --toolbar-field-text-color-focus: #{{base05-hex}} !important;
+  --toolbar-field-border-color-focus: #{{base0D-hex}} !important;
+
+  /* The search engine button inside the address bar. Firefox picks its color
+   * from a token defined several cascade layers deep, differently depending on
+   * whether a native GTK theme is in play; naming the token is what makes the
+   * answer the same either way. It sits on the field, so it takes the shade
+   * above it rather than the field's own. */
+  --urlbar-box-background-color: #{{base01-hex}} !important;
+  --urlbar-box-background-color-hover: #{{base02-hex}} !important;
+  --urlbar-box-background-color-active: #{{base02-hex}} !important;
+  --urlbar-box-background-color-focus: #{{base01-hex}} !important;
+  --urlbar-box-text-color: #{{base05-hex}} !important;
+  --urlbar-box-text-color-hover: #{{base05-hex}} !important;
+
+  /* Toolbar buttons: their icons, and the shape under one being pressed. */
+  --toolbarbutton-icon-fill: #{{base05-hex}} !important;
+  --toolbarbutton-icon-fill-attention: #{{base0D-hex}} !important;
+  --toolbarbutton-background-color-hover: #{{base02-hex}} !important;
+  --toolbarbutton-background-color-active: #{{base03-hex}} !important;
+
+  /* Menus and panels, and the row under the cursor in the address bar's
+   * results, which is the one place a whole line is filled with an accent. */
+  --panel-background-color: #{{base01-hex}} !important;
+  --panel-text-color: #{{base05-hex}} !important;
+  --panel-border-color: #{{base02-hex}} !important;
+  --urlbarview-background-color-selected: #{{base0D-hex}} !important;
+  --urlbarview-text-color-selected: #{{base00-hex}} !important;
+
+  /* The lines Firefox draws between its own regions. */
+  --tabs-navbar-separator-color: #{{base00-hex}} !important;
+  --toolbarseparator-color: #{{base03-hex}} !important;
+  --chrome-content-separator-color: #{{base02-hex}} !important;
+
+  /* The sidebar, which nothing here opens by default but which the toolbar
+   * button still reaches. */
+  --sidebar-background-color: #{{base00-hex}} !important;
+  --sidebar-text-color: #{{base05-hex}} !important;
+  --sidebar-border-color: #{{base02-hex}} !important;
+
+  /* The area a page is drawn into, which shows while one is still loading. */
+  --tabpanel-background-color: #{{base00-hex}} !important;
+}
+
+/* Menus, including the one that opens on a right click.
+ *
+ * This is the one rule here that names an element rather than setting a
+ * variable, and it has to: Firefox declares the panel colors on the popup
+ * itself, out of system colors resolved from a `color-scheme: light dark` that
+ * the popup also declares. A value inherited from the root loses to both. What
+ * is named is the XUL element type, which is as old as the browser, rather
+ * than an id or a class that a release can rename.
+ *
+ * The highlight under the pointer is deliberately left alone. It is a system
+ * color too, so it resolves dark along with everything else, and letting the
+ * platform draw it keeps the one affordance that says which item the mouse is
+ * on looking like every other menu on the desktop.
+ */
+:is(menupopup, panel) {
+  color-scheme: {{scheme-variant}} !important;
+  --panel-background-color: #{{base01-hex}} !important;
+  --panel-text-color: #{{base05-hex}} !important;
+  --panel-border-color: #{{base02-hex}} !important;
+}

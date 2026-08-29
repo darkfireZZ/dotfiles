@@ -68,6 +68,11 @@ user_pref("sidebar.visibility", "hide-launcher");
 // Remove the account button from the toolbar.
 user_pref("identity.fxaccounts.toolbar.enabled", false);
 
+// Read chrome/userChrome.css, which is where the color scheme is. Called
+// legacy because a signed add-on is the supported way to restyle the browser,
+// and nothing built here can be signed.
+user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+
 // Set the interface language to English.
 user_pref("intl.locale.requested", "en-US");
 

@@ -12,6 +12,7 @@
 # particular to Nix, so the same build runs by hand where there is no Nix.
 {
   imports = [
+    ./firefox.nix
     ./neovim.nix
     ./terminal.nix
     ./zathura.nix
