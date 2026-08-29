@@ -1,12 +1,6 @@
 [submodule "unmigrated/.config/base16-shell"]
 	path = unmigrated/.config/base16-shell
 	url = https://github.com/chriskempson/base16-shell.git
-[submodule "unmigrated/.config/nvim/pack/ultisnips/start/ultisnips"]
-	path = unmigrated/.config/nvim/pack/ultisnips/start/ultisnips
-	url = https://github.com/SirVer/ultisnips
-[submodule "unmigrated/.config/nvim/pack/base16-vim/start/base16-vim"]
-	path = unmigrated/.config/nvim/pack/base16-vim/start/base16-vim
-	url = https://github.com/chriskempson/base16-vim
 [submodule "unmigrated/.config/up"]
 	path = unmigrated/.config/up
 	url = https://github.com/shannonmoeller/up

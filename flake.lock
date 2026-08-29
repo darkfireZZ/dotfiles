@@ -41,7 +41,8 @@
       "inputs": {
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
-        "tinted-shell": "tinted-shell"
+        "tinted-shell": "tinted-shell",
+        "tinted-vim": "tinted-vim"
       }
     },
     "tinted-shell": {
@@ -57,6 +58,22 @@
       "original": {
         "owner": "tinted-theming",
         "repo": "tinted-shell",
+        "type": "github"
+      }
+    },
+    "tinted-vim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1786326058,
+        "narHash": "sha256-ZEQ8D9NKoL+JKpTp9MAm3+js1wCmjNLgicmwUXqIusM=",
+        "owner": "tinted-theming",
+        "repo": "tinted-vim",
+        "rev": "66829e04041ceba72a9006d1c6c9d0c818e2b3dd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tinted-theming",
+        "repo": "tinted-vim",
         "type": "github"
       }
     }

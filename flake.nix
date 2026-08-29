@@ -9,10 +9,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # A source rather than a flake: the templates that modules/theme builds the
-    # terminal's colors from.
+    # Sources rather than flakes: the templates that modules/theme builds the
+    # terminal's and neovim's colors from.
     tinted-shell = {
       url = "github:tinted-theming/tinted-shell";
+      flake = false;
+    };
+
+    tinted-vim = {
+      url = "github:tinted-theming/tinted-vim";
       flake = false;
     };
   };
@@ -23,6 +28,7 @@
       nixpkgs,
       home-manager,
       tinted-shell,
+      tinted-vim,
       ...
     }:
     {
@@ -47,7 +53,7 @@
         { ... }:
         {
           imports = [ ./modules ];
-          _module.args = { inherit tinted-shell; };
+          _module.args = { inherit tinted-shell tinted-vim; };
         };
 
       # Builds a whole configuration for one account, for machines where
