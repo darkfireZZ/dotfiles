@@ -12,6 +12,7 @@
 
 {
   home.packages = with pkgs; [
+    bash-completion
     bat
     checkbashisms
     curl

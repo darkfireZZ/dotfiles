@@ -16,6 +16,23 @@ then
         . ~/.config/tinted-theming/terminal.sh
     fi
 
+    # Programmable completion. This is the engine, not the completions: it
+    # registers a loader that finds a command's completion script under
+    # bash-completion/completions in each XDG_DATA_DIRS entry the first time
+    # that command is completed. So what a machine has installed is what
+    # completes, whether it was installed from here or by its package manager.
+    for candidate in \
+        "$HOME/.nix-profile/share/bash-completion/bash_completion" \
+        /usr/share/bash-completion/bash_completion
+    do
+        if [[ -r $candidate ]]
+        then
+            . "$candidate"
+            break
+        fi
+    done
+    unset candidate
+
     alias diff='diff --color=auto'
     alias claude='claude --dangerously-skip-permissions'
     alias claude-safe='\claude'
