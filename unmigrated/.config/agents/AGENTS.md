@@ -61,89 +61,43 @@ work, not decorations added afterward.
 
 ## Documentation
 
-Documentation is part of the work for every task.
+Documentation is not a deliverable of every task. Before writing anything, name
+the reader and what they do differently for having read it — if you cannot, do
+not write it. That something is true about the project is not a reason to write
+it down; the code, the tests, and the git log already carry it.
 
-For any change, think about what documentation would best serve the project,
-the user, and future maintainers. This does not mean every task requires new
-documentation, but every task requires documentation judgment.
+**Only write reasons you know.** When a decision was mine and I did not tell you
+why, ask me, or write only what is true. A plausible invented rationale is worse
+than none: it sounds authoritative and nobody can falsify it. When the decision
+was yours, do write the reasoning — that is exactly the "why" that would
+otherwise be lost.
 
-When deciding what to document, use the project's existing style, audience, and
-level of abstraction. Prefer documentation that makes the system easier to
-understand, use, debug, maintain, or extend. Avoid noisy documentation that only
-repeats what is obvious from the code.
+**Give every fact one home**, as close to what it describes as possible, and
+point at it from everywhere else. A stale pointer is a broken link, loud and
+cheap; a stale copy is a lie, silent and expensive.
 
-- While working, actively look for opportunities to improve documentation. When
-  you notice a meaningful opportunity, call it out explicitly.
-- When documentation is useful and reasonably within the scope of the task,
-  update it as part of the change.
-- When you notice outdated, misleading, or contradictory documentation,
-  immediately update it.
-- When you change something that is described elsewhere, search for the places
-  that describe it and update or delete them.
-- If valuable documentation work is larger than the current task, call it out
-  clearly as a follow-up.
+**Prefer the durable over the current.** Write what stays true after the next
+ten changes and on a machine that is not yours. "Takes 12 ms" was measured on
+your hardware; say what makes it fast, or put the number in a benchmark that
+runs. `~/proj/foo` exists in one checkout; name the repository. "We recently
+switched to Postgres" is in the git log; describe what is. Listing a directory's
+files is the directory's job, and pinning a version is the manifest's. When a
+volatile fact genuinely must be written down, put it where drift breaks
+something: a doctest, a checked example, generated output, a comment beside the
+code it describes.
 
-### Robustness
-
-Documentation decays in two ways: the same fact gets written down in several
-places and the copies drift apart, or a fact was true when written and is not
-true anymore. Both are avoidable at writing time. Write documentation that is
-still correct after the next ten changes to the code.
-
-**Give every fact one home.** Before documenting something, check whether it is
-already documented, and whether that place is better than yours. Each fact
-should have exactly one authoritative home, as close as possible to the thing
-it describes; everything else refers to it.
-
-**Point, do not copy.** Refer to the authoritative source instead of restating
-it: a module, a function, a command, a spec, a test. A pointer that goes stale
-is a broken link, which is loud and cheap to fix. A copy that goes stale is a
-lie, which is silent and expensive.
-
-**Prefer the durable over the current.** Document what is true by design rather
-than what happens to be true today: purpose over inventory, contracts over
-implementations, invariants over values, reasons over state. Be wary of file
-listings, exhaustive enumerations, counts, versions, measurements, and status
-reports; they are almost always someone else's job to maintain.
-
-**Do not narrate history.** Git records what changed and when. Documentation
-describes the system as it is, without "new", "recently", "previously we
-used", or "this will change soon". Design documents and decision records are
-the exception: they are dated statements about a moment, and should say so.
-
-**Make drift fail loudly.** When a volatile fact must be written down, put it
-where something breaks once it drifts: a doctest, a checked example, generated
-output, or a comment adjacent to the code it describes. Prose that nobody
-executes is where staleness hides.
-
-**Name repositories, not checkouts.** A filesystem path outside the current
-repository — `~/proj/foo`, `../foo` — is true on one machine and false
-everywhere else. Refer to another repository by its canonical identity, its name
-or its remote URL. Inside a repository, repo-relative paths are the right thing.
-
-**Prefer making documentation unnecessary.** A clearer name, a stronger type, a
-smaller interface, or an assertion often removes the need for the sentence you
-were about to write, and cannot go out of date.
-
-Litmus test: for each sentence, ask which plausible future change would make it
-false, and whether you can rephrase it so that change cannot. If you cannot,
-that sentence belongs somewhere the change will be noticed.
+Match the project's existing style, audience, and altitude. When a change
+invalidates something written elsewhere, find it and fix or delete it. A better
+name, a stronger type, or an assertion beats the sentence you were about to
+write, and cannot go stale.
 
 ### Code Documentation
 
-- Document every module and named definition you add or change when doing so
-  improves clarity, usability, maintainability, or correctness: functions,
-  methods, classes, enums, dataclasses, structs, protocols, packages, and other
-  public or internal code surfaces. Do not leave important new code surfaces
-  undocumented.
-- Document public code surfaces in detail. Explain purpose, parameters, return
-  values, invariants, errors, side effects, and important usage constraints.
-  Include examples when helpful.
-- For internal code, focus documentation on intent, invariants, non-obvious
-  behavior, constraints, trade-offs, and surprising details. Do not add comments
-  that merely restate the implementation.
-- If you disable lints, tests, checks, or similar, add the reason inline at the
-  disable site.
+Match the comment density of the surrounding code, and document the non-obvious:
+intent, invariants, constraints, trade-offs, surprises. Never restate the line
+below. Public surfaces are the exception and get the full contract — parameters,
+returns, errors, side effects, usage constraints. Give a lint or test disable its
+reason inline.
 
 ## Coding
 
