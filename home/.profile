@@ -33,6 +33,12 @@ prepend_path "$HOME/.scripts"
 export PATH
 unset -f prepend_path
 
+# Home manager session variables. Absent on a machine without Nix.
+if [ -r "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" ]
+then
+    . "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
+fi
+
 # Pick tools after PATH is complete, so that anything installed into the
 # directories above can be found here.
 
