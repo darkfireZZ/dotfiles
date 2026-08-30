@@ -4,6 +4,14 @@
 
 set editing-mode vi
 
+# Tab lists the candidates as soon as it cannot finish the word. Without this
+# it rings the bell and waits to be pressed a second time.
+set show-all-if-ambiguous on
+
+# Color the candidates by file type, the way ls does. readline takes the colors
+# from LS_COLORS and has its own defaults for when nothing set it.
+set colored-stats on
+
 # clear-screen is bound to C-l by default in the emacs and vi-command keymaps
 # but not in vi-insert, so choosing vi mode above loses it while typing.
 set keymap vi-insert
