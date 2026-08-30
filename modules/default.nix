@@ -14,6 +14,7 @@
 
 {
   imports = [
+    ./cursor.nix
     ./files.nix
     ./firefox.nix
     ./packages.nix
