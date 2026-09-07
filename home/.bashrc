@@ -37,6 +37,12 @@ then
     alias claude='claude --dangerously-skip-permissions'
     alias claude-safe='\claude'
 
+    # Short alias to quickly open files.
+    #
+    # Unguarded, unlike the eza aliases below: those shadow commands a machine
+    # already has and must not break them, while this one shadows nothing.
+    alias uf='xdg-open'
+
     # Shadow ls and tree only where eza exists, so that a machine without it
     # keeps the commands it does have.
     if command -v eza > /dev/null
