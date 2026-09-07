@@ -14,6 +14,7 @@
   home.packages = with pkgs; [
     bash-completion
     bat
+    broot
     checkbashisms
     curl
     direnv

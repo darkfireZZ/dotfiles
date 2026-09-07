@@ -45,6 +45,18 @@ then
         alias tree='eza --tree'
     fi
 
+    # broot's `br`, which is a shell function and not the binary because the
+    # point of it is to leave you in the directory you navigated to: broot
+    # writes the command it wants run to a file, and only a function can run
+    # that `cd` in this shell rather than in a subshell that then exits.
+    #
+    # Asked of the installed broot instead of pasting the function it prints,
+    # so the wrapper cannot drift from the binary whose output it evaluates.
+    if command -v broot > /dev/null
+    then
+        eval "$(broot --print-shell-function bash)"
+    fi
+
     # proj - Quickly jump to or set your current project directory
     #
     # Usage:

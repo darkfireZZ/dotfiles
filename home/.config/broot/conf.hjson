@@ -1,0 +1,14 @@
+
+modal: true
+initial_mode: command
+
+verbs: [
+    {
+        key: g
+        execution: ":select_first"
+    }
+    {
+        key: shift-g
+        execution: ":select_last"
+    }
+]
