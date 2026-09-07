@@ -16,6 +16,8 @@
     bat
     broot
     checkbashisms
+    claude-code # unfree: a consumer supplying its own pkgs must permit it
+    codex
     curl
     direnv
     eza
