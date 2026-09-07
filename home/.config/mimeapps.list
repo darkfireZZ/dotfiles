@@ -1,0 +1,26 @@
+
+[Default Applications]
+
+# Web
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+
+# Text
+text/plain=nvim.desktop
+text/markdown=nvim.desktop
+
+# Documents
+application/pdf=org.pwmt.zathura.desktop
+application/epub+zip=org.pwmt.zathura.desktop
+
+# Images
+image/jpeg=feh.desktop
+image/png=feh.desktop
+image/webp=feh.desktop
+
+# Audio and video
+audio/mpeg=vlc.desktop
+audio/flac=vlc.desktop
+video/mp4=vlc.desktop
+video/x-matroska=vlc.desktop
+video/webm=vlc.desktop
