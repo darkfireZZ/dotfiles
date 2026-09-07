@@ -10,6 +10,7 @@ text/plain=nvim.desktop
 text/csv=nvim.desktop
 text/html=nvim.desktop
 text/markdown=nvim.desktop
+text/x-nix=nvim.desktop
 application/json=nvim.desktop
 application/toml=nvim.desktop
 application/yaml=nvim.desktop
