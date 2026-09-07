@@ -29,6 +29,7 @@
     less
     man-pages
     neovim
+    newsboat
     openconnect # used by .scripts/ethvpn
     pandoc
     (pass.withExtensions (exts: [ exts.pass-otp ]))

@@ -1,0 +1,4 @@
+# The stock feedlist-format with %T inserted: a feed's first tag in the urls
+# file, which is what puts podcast, blog or youtube beside each feed. Tags are
+# also what `t` filters on, so the column names the filter you would type.
+feedlist-format "%4i %n %11u %-8T %t"

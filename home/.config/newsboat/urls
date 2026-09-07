@@ -1,0 +1,21 @@
+
+# Podcasts
+https://api.substack.com/feed/podcast/69345.rss "podcast" "~Dwarkesh Podcast"
+https://lexfridman.com/feed/podcast/ "podcast" "~Lex Fridman Podcast"
+https://feeds.transistor.fm/80000-hours-podcast "podcast" "~80,000 Hours Podcast"
+https://feeds.buzzsprout.com/2040953.rss "podcast" "~If Books Could Kill"
+https://feeds.buzzsprout.com/1411126.rss "podcast" "~Maintenance Phase"
+https://api.substack.com/feed/podcast/458709.rss "podcast" "~The Pragmatic Engineer"
+
+# Blogs
+https://www.dwarkesh.com/feed?sectionId=21898 "blog" "~Dwarkesh Patel"
+https://karpathy.bearblog.dev/feed/?type=rss "blog" "~Andrej Karpathy"
+https://steipete.me/rss.xml "blog" "~Peter Steinberger"
+
+# YouTube
+https://www.youtube.com/feeds/videos.xml?channel_id=UCXUPKJO5MZQN11PqgIvyuvQ "youtube" "~Andrej Karpathy"
+https://www.youtube.com/feeds/videos.xml?channel_id=UC_p_9arduPuxM8DHTGIuSOg "youtube" "~Jonas Tyroller"
+https://www.youtube.com/feeds/videos.xml?channel_id=UC_iD0xppBwwsrM9DegC5cQQ "youtube" "~Jon Gjengset"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCBfbSP2RRGFv_QP1hot9zJw "youtube" "~devtob"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCvzXQOkAZEOLqrdoUTyueXw "youtube" "~To Asgaard"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCakHihbm5xcA8PFWaXUoinA "youtube" "~N0SK1LL"
