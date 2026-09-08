@@ -74,6 +74,12 @@ then
     export PAGER
 fi
 
+if command -v firefox > /dev/null
+then
+    BROWSER=firefox
+    export BROWSER
+fi
+
 # A login shell reads this file and not .bashrc, so without this an interactive
 # login - a tty, ssh, su - would have no aliases and no prompt. Guarded because
 # sh and dash read this file too and cannot parse what .bashrc contains.

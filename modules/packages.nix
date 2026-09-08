@@ -45,6 +45,7 @@
     vim
     wget
     whois
+    xdg-utils
     yt-dlp
     zathura
     zip
