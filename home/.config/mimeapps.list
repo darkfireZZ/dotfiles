@@ -14,6 +14,7 @@ text/x-nix=nvim.desktop
 application/json=nvim.desktop
 application/toml=nvim.desktop
 application/yaml=nvim.desktop
+application/x-shellscript=nvim.desktop
 
 # Documents
 application/pdf=org.pwmt.zathura.desktop
