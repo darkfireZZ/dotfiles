@@ -2,3 +2,14 @@
 # file, which is what puts podcast, blog or youtube beside each feed. Tags are
 # also what `t` filters on, so the column names the filter you would type.
 feedlist-format "%4i %n %11u %-8T %t"
+
+# more vim-like keybindings
+bind j everywhere down
+bind k everywhere up
+bind l feedlist,articlelist,searchresultslist,urlview,tagselection,filterselection open
+bind h articlelist,article,searchresultslist,urlview,tagselection,filterselection,help,podboat quit
+bind L everywhere toggle-show-read-feeds
+bind J articlelist next-feed
+bind K articlelist prev-feed
+bind g everywhere home
+bind G everywhere end
