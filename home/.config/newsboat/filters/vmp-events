@@ -25,28 +25,13 @@ function escape(s) {
 
 function item() {
     if (path == "" || title == "") return
+    items++
     link = "https://vmp.ethz.ch" path
-    print "<item>"
-    print "<title>" escape(title) "</title>"
-    print "<link>" link "</link>"
-    print "<guid>" link "</guid>"
-    print "</item>"
-}
-
-BEGIN {
-    print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
-    print "<rss version=\"2.0\"><channel>"
-    print "<title>VMP Events</title>"
-    print "<link>https://vmp.ethz.ch/en/events/alle_events</link>"
-    print "<description>Events run by VMP.</description>"
-
-    skip["/en/events/"] = 1
-    skip["/en/events/alle_events"] = 1
-    skip["/en/events/alle_events/"] = 1
-    skip["/en/events/meine_events"] = 1
-    skip["/en/events/meine_events/"] = 1
-    skip["/en/events/helper-recruitment"] = 1
-    skip["/en/events/helper-recruitment/"] = 1
+    body = body "<item>" "\n"
+    body = body "<title>" escape(title) "</title>" "\n"
+    body = body "<link>" link "</link>" "\n"
+    body = body "<guid>" link "</guid>" "\n"
+    body = body "</item>" "\n"
 }
 
 match($0, /href="\/en\/events\/[^"]*"/) {
@@ -67,6 +52,18 @@ path != "" && title == "" && /<h2 class="card-title"/ {
 
 END {
     item()
+
+    # Nothing matched: either nothing arrived, or what did is not a page this
+    # script knows how to read. Print nothing and fail, so that newsboat reports
+    # it rather than storing an empty feed in silence.
+    if (items == 0) exit 1
+
+    print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+    print "<rss version=\"2.0\"><channel>"
+    print "<title>VMP Events</title>"
+    print "<link>https://vmp.ethz.ch/en/events/alle_events</link>"
+    print "<description>Events run by VMP.</description>"
+    printf "%s", body
     print "</channel></rss>"
 }
 '

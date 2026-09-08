@@ -30,21 +30,14 @@ function escape(s) {
 
 function item() {
     if (id == "" || title == "") return
+    items++
     link = "https://vis.ethz.ch" id "/"
-    print "<item>"
-    print "<title>" escape(title) "</title>"
-    print "<link>" link "</link>"
-    print "<guid>" link "</guid>"
-    if (start != "") print "<description>" escape("Starts " start) "</description>"
-    print "</item>"
-}
-
-BEGIN {
-    print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
-    print "<rss version=\"2.0\"><channel>"
-    print "<title>VIS Events</title>"
-    print "<link>https://vis.ethz.ch/en/events/</link>"
-    print "<description>Events run by VIS.</description>"
+    body = body "<item>" "\n"
+    body = body "<title>" escape(title) "</title>" "\n"
+    body = body "<link>" link "</link>" "\n"
+    body = body "<guid>" link "</guid>" "\n"
+    if (start != "") body = body "<description>" escape("Starts " start) "</description>" "\n"
+    body = body "</item>" "\n"
 }
 
 /href="\/en\/events\/[0-9]+\/#participate"/ {
@@ -72,6 +65,18 @@ id != "" && start == "" && /Event start time/ {
 
 END {
     item()
+
+    # Nothing matched: either nothing arrived, or what did is not a page this
+    # script knows how to read. Print nothing and fail, so that newsboat reports
+    # it rather than storing an empty feed in silence.
+    if (items == 0) exit 1
+
+    print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+    print "<rss version=\"2.0\"><channel>"
+    print "<title>VIS Events</title>"
+    print "<link>https://vis.ethz.ch/en/events/</link>"
+    print "<description>Events run by VIS.</description>"
+    printf "%s", body
     print "</channel></rss>"
 }
 '

@@ -10,6 +10,10 @@ feedlist-format "%4i %n %11u %-8T %t"
 # but still warns the user about unreachable feeds.
 cleanup-on-quit no
 
+# Keep the errors newsboat reports while reloading, which it otherwise only
+# prints to a status line that the next feed overwrites within the same reload.
+error-log "~/.local/share/newsboat/error.log"
+
 # more vim-like keybindings
 bind j everywhere down
 bind k everywhere up

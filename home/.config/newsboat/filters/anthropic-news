@@ -44,21 +44,14 @@ function text(line) {
 
 function item() {
     if (path == "" || title == "") return
+    items++
     link = "https://www.anthropic.com" path
-    print "<item>"
-    print "<title>" escape(title) "</title>"
-    print "<link>" link "</link>"
-    print "<guid>" link "</guid>"
-    if (date != "") print "<pubDate>" rfc822(date) "</pubDate>"
-    print "</item>"
-}
-
-BEGIN {
-    print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
-    print "<rss version=\"2.0\"><channel>"
-    print "<title>Anthropic News</title>"
-    print "<link>https://www.anthropic.com/news</link>"
-    print "<description>What Anthropic announces.</description>"
+    body = body "<item>" "\n"
+    body = body "<title>" escape(title) "</title>" "\n"
+    body = body "<link>" link "</link>" "\n"
+    body = body "<guid>" link "</guid>" "\n"
+    if (date != "") body = body "<pubDate>" rfc822(date) "</pubDate>" "\n"
+    body = body "</item>" "\n"
 }
 
 /^a / && /class="[^"]*listItem/ && match($0, /href="\/news\/[^"]+"/) {
@@ -81,6 +74,18 @@ path != "" && title == "" && /^span / && /class="[^"]*__title/ {
 
 END {
     item()
+
+    # Nothing matched: either nothing arrived, or what did is not a page this
+    # script knows how to read. Print nothing and fail, so that newsboat reports
+    # it rather than storing an empty feed in silence.
+    if (items == 0) exit 1
+
+    print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+    print "<rss version=\"2.0\"><channel>"
+    print "<title>Anthropic News</title>"
+    print "<link>https://www.anthropic.com/news</link>"
+    print "<description>What Anthropic announces.</description>"
+    printf "%s", body
     print "</channel></rss>"
 }
 '
