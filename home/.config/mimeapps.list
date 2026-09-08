@@ -13,6 +13,7 @@ text/markdown=nvim.desktop
 text/vcard=nvim.desktop
 text/x-nix=nvim.desktop
 application/json=nvim.desktop
+application/schema+json=nvim.desktop
 application/toml=nvim.desktop
 application/yaml=nvim.desktop
 application/x-shellscript=nvim.desktop
