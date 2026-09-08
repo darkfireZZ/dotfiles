@@ -3,6 +3,13 @@
 # also what `t` filters on, so the column names the filter you would type.
 feedlist-format "%4i %n %11u %-8T %t"
 
+# Don't clean up cached articles from deleted feeds when closing newsboat.
+#
+# The default is `nudge`, which waits on the user to acknowledge the existence
+# of such articles by pressing a key before exiting. `no` stops this behaviour
+# but still warns the user about unreachable feeds.
+cleanup-on-quit no
+
 # more vim-like keybindings
 bind j everywhere down
 bind k everywhere up
