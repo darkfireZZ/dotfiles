@@ -17,6 +17,7 @@ https://karpathy.bearblog.dev/feed/?type=rss "writing" "~Andrej Karpathy"
 https://steipete.me/rss.xml "writing" "~Peter Steinberger"
 https://forum.effectivealtruism.org/feed.xml?view=frontpage-rss&karmaThreshold=200 "writing" "~EA Forum"
 https://www.lesswrong.com/feed.xml?view=frontpage-rss&karmaThreshold=200 "writing" "~LessWrong"
+filter:~/.config/newsboat/filters/anthropic-engineering:https://www.anthropic.com/engineering "writing" "~Anthropic Engineering"
 
 # YouTube
 https://www.youtube.com/feeds/videos.xml?channel_id=UCXUPKJO5MZQN11PqgIvyuvQ "youtube" "~Andrej Karpathy"
@@ -27,6 +28,8 @@ https://www.youtube.com/feeds/videos.xml?channel_id=UCvzXQOkAZEOLqrdoUTyueXw "yo
 https://www.youtube.com/feeds/videos.xml?channel_id=UCakHihbm5xcA8PFWaXUoinA "youtube" "~N0SK1LL"
 
 # Notices
+filter:~/.config/newsboat/filters/anthropic-news:https://www.anthropic.com/news "notices" "~Anthropic News"
 https://github.com/immich-app/immich/discussions/categories/announcements.atom "notices" "~Immich Announcements"
+https://openai.com/news/rss.xml "notices" "~OpenAI News"
 filter:~/.config/newsboat/filters/vis-events:https://vis.ethz.ch/en/events/ "notices" "~VIS Events"
 filter:~/.config/newsboat/filters/vmp-events:https://vmp.ethz.ch/en/events/alle_events "notices" "~VMP Events"

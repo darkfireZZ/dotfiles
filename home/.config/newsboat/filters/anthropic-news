@@ -1,0 +1,86 @@
+#!/bin/sh
+
+# Anthropic's news listing as an RSS feed, the same way ./anthropic-engineering
+# works: newsboat fetches the page and hands it here on standard input, and `tr`
+# gives every tag a line of its own.
+#
+# The page shows its posts twice - a grid of a few featured ones at the top and
+# then the whole list, which is the part read here. The two are told apart by
+# the class the list's rows carry. Only the `__KxYrHG__` in the middle of such a
+# class is generated per build; `PublicationList` and `listItem` around it are
+# names someone wrote, so those are what is matched.
+#
+# A row is an anchor to /news/<slug> holding a <time>, the subject, and the
+# name. Featuring a post does not remove it from the list, so nothing current
+# is lost by ignoring the grid; a post old enough to have left the list while
+# staying featured is a post already read.
+
+tr '<' '\n' | awk '
+# See ./vis-events for why decoding comes before escaping.
+function escape(s) {
+    gsub(/&nbsp;/, " ", s)
+    gsub(/&quot;/, "\"", s)
+    gsub(/&#39;|&apos;/, "'"'"'", s)
+    gsub(/&lt;/, "<", s)
+    gsub(/&gt;/, ">", s)
+    gsub(/&amp;/, "\\&", s)
+
+    gsub(/&/, "\\&amp;", s)
+    gsub(/</, "\\&lt;", s)
+    gsub(/>/, "\\&gt;", s)
+    return s
+}
+
+# See ./anthropic-engineering, whose dates are printed the same way.
+function rfc822(s,   parts) {
+    split(s, parts, /[ ,]+/)
+    return sprintf("%02d %s %s 00:00:00 +0000", parts[2], parts[1], parts[3])
+}
+
+function text(line) {
+    sub(/^[^>]*>/, "", line)
+    return line
+}
+
+function item() {
+    if (path == "" || title == "") return
+    link = "https://www.anthropic.com" path
+    print "<item>"
+    print "<title>" escape(title) "</title>"
+    print "<link>" link "</link>"
+    print "<guid>" link "</guid>"
+    if (date != "") print "<pubDate>" rfc822(date) "</pubDate>"
+    print "</item>"
+}
+
+BEGIN {
+    print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+    print "<rss version=\"2.0\"><channel>"
+    print "<title>Anthropic News</title>"
+    print "<link>https://www.anthropic.com/news</link>"
+    print "<description>What Anthropic announces.</description>"
+}
+
+/^a / && /class="[^"]*listItem/ && match($0, /href="\/news\/[^"]+"/) {
+    item()
+    path = substr($0, RSTART + 6, RLENGTH - 7)
+    title = ""
+    date = ""
+    next
+}
+
+path != "" && date == "" && /^time[ >]/ {
+    date = text($0)
+    next
+}
+
+path != "" && title == "" && /^span / && /class="[^"]*__title/ {
+    title = text($0)
+    next
+}
+
+END {
+    item()
+    print "</channel></rss>"
+}
+'
