@@ -1,0 +1,77 @@
+#!/bin/sh
+
+# The VIS events page as an RSS feed.
+#
+# VIS publishes no feed, so newsboat is pointed at the page itself and hands it
+# to this script on standard input - a `filter:` URL in the urls file. What
+# comes back is one item per event card.
+#
+# A card is an anchor to /en/events/<id>/#participate, then an <h5> holding the
+# name, then the start time. So a card is finished when the next anchor starts
+# or the page ends, which is when an item is written.
+
+awk '
+# HTML and XML escape the same three characters the same way, but HTML has
+# names for many more. Decoding first and escaping after keeps a name XML has
+# never heard of from ending up in the feed.
+function escape(s) {
+    gsub(/&nbsp;/, " ", s)
+    gsub(/&quot;/, "\"", s)
+    gsub(/&#39;|&apos;/, "'"'"'", s)
+    gsub(/&lt;/, "<", s)
+    gsub(/&gt;/, ">", s)
+    gsub(/&amp;/, "\\&", s)
+
+    gsub(/&/, "\\&amp;", s)
+    gsub(/</, "\\&lt;", s)
+    gsub(/>/, "\\&gt;", s)
+    return s
+}
+
+function item() {
+    if (id == "" || title == "") return
+    link = "https://vis.ethz.ch" id "/"
+    print "<item>"
+    print "<title>" escape(title) "</title>"
+    print "<link>" link "</link>"
+    print "<guid>" link "</guid>"
+    if (start != "") print "<description>" escape("Starts " start) "</description>"
+    print "</item>"
+}
+
+BEGIN {
+    print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+    print "<rss version=\"2.0\"><channel>"
+    print "<title>VIS Events</title>"
+    print "<link>https://vis.ethz.ch/en/events/</link>"
+    print "<description>Events run by VIS.</description>"
+}
+
+/href="\/en\/events\/[0-9]+\/#participate"/ {
+    item()
+    match($0, /\/en\/events\/[0-9]+/)
+    id = substr($0, RSTART, RLENGTH)
+    title = ""
+    start = ""
+    next
+}
+
+id != "" && title == "" && /<h5>/ {
+    title = $0
+    sub(/^[^<]*<h5>/, "", title)
+    sub(/<\/h5>.*$/, "", title)
+    next
+}
+
+id != "" && start == "" && /Event start time/ {
+    start = $0
+    sub(/^.*Event start time /, "", start)
+    sub(/<.*$/, "", start)
+    next
+}
+
+END {
+    item()
+    print "</channel></rss>"
+}
+'

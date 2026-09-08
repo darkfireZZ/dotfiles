@@ -1,3 +1,7 @@
+# Every feed carries one of four tags, which is what the second column of the
+# feed list shows and what `t` filters on. They say what a feed is to read, not
+# what it is technically: a forum post and a blog post are both writing, and an
+# announcement and an event listing are both a notice from an organisation.
 
 # Podcasts
 https://api.substack.com/feed/podcast/69345.rss "podcast" "~Dwarkesh Podcast"
@@ -7,10 +11,12 @@ https://feeds.buzzsprout.com/2040953.rss "podcast" "~If Books Could Kill"
 https://feeds.buzzsprout.com/1411126.rss "podcast" "~Maintenance Phase"
 https://api.substack.com/feed/podcast/458709.rss "podcast" "~The Pragmatic Engineer"
 
-# Blogs
-https://www.dwarkesh.com/feed?sectionId=21898 "blog" "~Dwarkesh Patel"
-https://karpathy.bearblog.dev/feed/?type=rss "blog" "~Andrej Karpathy"
-https://steipete.me/rss.xml "blog" "~Peter Steinberger"
+# Writing
+https://www.dwarkesh.com/feed?sectionId=21898 "writing" "~Dwarkesh Patel"
+https://karpathy.bearblog.dev/feed/?type=rss "writing" "~Andrej Karpathy"
+https://steipete.me/rss.xml "writing" "~Peter Steinberger"
+https://forum.effectivealtruism.org/feed.xml?view=frontpage-rss&karmaThreshold=200 "writing" "~EA Forum"
+https://www.lesswrong.com/feed.xml?view=frontpage-rss&karmaThreshold=200 "writing" "~LessWrong"
 
 # YouTube
 https://www.youtube.com/feeds/videos.xml?channel_id=UCXUPKJO5MZQN11PqgIvyuvQ "youtube" "~Andrej Karpathy"
@@ -19,3 +25,8 @@ https://www.youtube.com/feeds/videos.xml?channel_id=UC_iD0xppBwwsrM9DegC5cQQ "yo
 https://www.youtube.com/feeds/videos.xml?channel_id=UCBfbSP2RRGFv_QP1hot9zJw "youtube" "~devtob"
 https://www.youtube.com/feeds/videos.xml?channel_id=UCvzXQOkAZEOLqrdoUTyueXw "youtube" "~To Asgaard"
 https://www.youtube.com/feeds/videos.xml?channel_id=UCakHihbm5xcA8PFWaXUoinA "youtube" "~N0SK1LL"
+
+# Notices
+https://github.com/immich-app/immich/discussions/categories/announcements.atom "notices" "~Immich Announcements"
+filter:~/.config/newsboat/filters/vis-events:https://vis.ethz.ch/en/events/ "notices" "~VIS Events"
+filter:~/.config/newsboat/filters/vmp-events:https://vmp.ethz.ch/en/events/alle_events "notices" "~VMP Events"

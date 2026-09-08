@@ -1,0 +1,72 @@
+#!/bin/sh
+
+# The VMP events page as an RSS feed, the same way ./vis-events works: newsboat
+# fetches the page and hands it here on standard input.
+#
+# A card is an anchor to /en/events/<slug>/ followed by an <h2 class="card-title">
+# holding the name. The pages the navigation links to match that shape too, so
+# they are named and skipped.
+
+awk '
+# See ./vis-events for why decoding comes before escaping.
+function escape(s) {
+    gsub(/&nbsp;/, " ", s)
+    gsub(/&quot;/, "\"", s)
+    gsub(/&#39;|&apos;/, "'"'"'", s)
+    gsub(/&lt;/, "<", s)
+    gsub(/&gt;/, ">", s)
+    gsub(/&amp;/, "\\&", s)
+
+    gsub(/&/, "\\&amp;", s)
+    gsub(/</, "\\&lt;", s)
+    gsub(/>/, "\\&gt;", s)
+    return s
+}
+
+function item() {
+    if (path == "" || title == "") return
+    link = "https://vmp.ethz.ch" path
+    print "<item>"
+    print "<title>" escape(title) "</title>"
+    print "<link>" link "</link>"
+    print "<guid>" link "</guid>"
+    print "</item>"
+}
+
+BEGIN {
+    print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+    print "<rss version=\"2.0\"><channel>"
+    print "<title>VMP Events</title>"
+    print "<link>https://vmp.ethz.ch/en/events/alle_events</link>"
+    print "<description>Events run by VMP.</description>"
+
+    skip["/en/events/"] = 1
+    skip["/en/events/alle_events"] = 1
+    skip["/en/events/alle_events/"] = 1
+    skip["/en/events/meine_events"] = 1
+    skip["/en/events/meine_events/"] = 1
+    skip["/en/events/helper-recruitment"] = 1
+    skip["/en/events/helper-recruitment/"] = 1
+}
+
+match($0, /href="\/en\/events\/[^"]*"/) {
+    candidate = substr($0, RSTART + 6, RLENGTH - 7)
+    if (candidate in skip) next
+    item()
+    path = candidate
+    title = ""
+    next
+}
+
+path != "" && title == "" && /<h2 class="card-title"/ {
+    title = $0
+    sub(/^.*<h2 class="card-title"[^>]*>/, "", title)
+    sub(/<\/h2>.*$/, "", title)
+    next
+}
+
+END {
+    item()
+    print "</channel></rss>"
+}
+'
