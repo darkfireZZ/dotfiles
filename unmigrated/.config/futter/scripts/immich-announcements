@@ -1,6 +1,0 @@
-#!/bin/sh
-
-curl 'https://github.com/immich-app/immich/discussions/categories/announcements?discussions_q=category%3AAnnouncements+sort%3Adate_created' \
-    | grep -E '<a .*href="/immich-app/immich/discussions/[0-9]+" .*class=".[^"]*discussion-Link.[^"]*".*>.*</a>' \
-    | grep -oE '/immich-app/immich/discussions/[0-9]+' \
-    | sed 's/^/https:\/\/github.com/'
