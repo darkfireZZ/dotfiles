@@ -1,0 +1,37 @@
+#!/bin/sh
+#
+# Mount Proton Drive on a directory.
+#
+# Credentials are read from pass and handed to rclone through the environment,
+# so that no rclone configuration file has to hold them.
+
+# We want the script to fail if any command fails.
+# E.g. if we fail to get the password.
+set -e
+
+if ! [ -d "$1" ]; then
+    echo "Usage: $0 <mountpoint>" >&2
+    exit 1
+fi
+
+mount_dir="$1"
+
+# Fetched before being exported, so that a failing `pass` aborts the script
+# instead of leaving the variable empty.
+username=$(pass pub/proton/username)
+password=$(pass pub/proton/password)
+totp=$(pass otp pub/proton/totp)
+
+# `obscure` takes the password on stdin rather than as an argument, to avoid
+# leaking it in the process list. It reads the first line and no more.
+obscured=$(printf '%s\n' "${password}" | rclone obscure -)
+
+export RCLONE_CONFIG_PROTON_TYPE='protondrive'
+# `..._USERNAME`, not `..._USER`: rclone matches the part after the remote
+# name against the backend's own option names, and silently ignores a
+# variable that matches none of them.
+export RCLONE_CONFIG_PROTON_USERNAME="${username}"
+export RCLONE_CONFIG_PROTON_PASSWORD="${obscured}"
+export RCLONE_CONFIG_PROTON_2FA="${totp}"
+
+rclone mount proton: "${mount_dir}" --vfs-cache-mode full --daemon
