@@ -1,8 +1,0 @@
-node_modules
-package.json
-package-lock.json
-bun.lock
-secrets/
-calendar-reader-data/
-calendar-reader-data/.venv/
-calendar-reader-data/secrets.json

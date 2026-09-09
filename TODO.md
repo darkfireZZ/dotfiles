@@ -22,9 +22,9 @@ a relative target resolves inside the store tree: against a read-only duplicate
 if it names something `home/` also provides, and against nothing at all if it
 does not. Neither is likely to be what the link was written to mean.
 
-Nothing under `home/` is a link yet, so nothing is broken. `.claude/skills` and
-`.config/opencode/skills` in `unmigrated/` are, which makes this a blocker for
-migrating them rather than a hypothetical.
+Nothing under `home/` is a link yet, so nothing is broken. `.claude/skills` in
+`unmigrated/` is, which makes this a blocker for migrating it rather than a
+hypothetical.
 
 ## Point this machine's flake at the repository, not at a checkout
 
