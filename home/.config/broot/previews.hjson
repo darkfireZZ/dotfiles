@@ -14,6 +14,25 @@ preview_transformers: [
         command: [ "jq" ]
     }
 
+    # An OpenDocument usually carries an embedded thumbnail that is fast to
+    # extract.
+    #
+    # A file that turns out not to carry one fails the extraction and falls
+    # back to the default hex preview.
+    {
+        input_extensions: [ "odt", "ods", "odp" ]
+        output_extension: png
+        mode: image
+        command: [ "bsdtar", "-xOf", "{input-path}", "Thumbnails/thumbnail.png" ]
+    }
+
+    {
+        input_extensions: [ "docx" ]
+        output_extension: txt
+        mode: text
+        command: [ "pandoc", "-t", "plain", "{input-path}" ]
+    }
+
     # bsdtar rather than tar and unzip, so we can use a single tool. This
     # conveniently ensures that we have the same output format no matter the
     # file type.
