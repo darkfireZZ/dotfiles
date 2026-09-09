@@ -79,6 +79,14 @@ then
     export PAGER
 fi
 
+# bat colours from a theme of its own by default. Use the sixteen colours the
+# terminal defines instead.
+if command -v bat > /dev/null
+then
+    BAT_THEME=base16
+    export BAT_THEME
+fi
+
 if command -v firefox > /dev/null
 then
     BROWSER=firefox
