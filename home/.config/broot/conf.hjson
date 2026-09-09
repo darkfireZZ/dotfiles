@@ -1,6 +1,10 @@
-
 modal: true
 initial_mode: command
+
+# Start with the preview panel open. There is no flag for it, so this is the
+# `--cmd` broot would otherwise be launched with, and a `-c` given on the
+# command line replaces it rather than adding to it.
+default_flags: "-c :open_preview"
 
 verbs: [
     {
@@ -10,5 +14,18 @@ verbs: [
     {
         key: shift-g
         execution: ":select_last"
+    }
+    {
+        key: p
+        execution: ":toggle_preview"
+    }
+
+    # Edit text files in this terminal and return back to broot when the editor
+    # is closed.
+    {
+        key: enter
+        apply_to: text_file
+        external: "nvim +{line} {file}"
+        leave_broot: false
     }
 ]
