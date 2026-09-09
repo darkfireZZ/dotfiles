@@ -22,12 +22,15 @@
     direnv
     eza
     feh
+    ffmpeg-headless
     gh
     git
     htop
     jq
     less
+    libarchive # bsdtar, used for broot's archive previews
     man-pages
+    mupdf
     neovim
     newsboat
     openconnect # used by .scripts/ethvpn

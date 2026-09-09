@@ -1,0 +1,48 @@
+# What broot runs on a file before previewing it, imported by conf.hjson.
+#
+# Images are written as binary PPM which cost nothing to encode as opposed to
+# PNG, which take valuable time to encode which comes through as lag.
+
+preview_transformers: [
+
+    # A command naming neither {input-path} nor {output-path} is handed the
+    # file on stdin and read from stdout.
+    {
+        input_extensions: [ "json" ]
+        output_extension: json
+        mode: text
+        command: [ "jq" ]
+    }
+
+    # bsdtar rather than tar and unzip, so we can use a single tool. This
+    # conveniently ensures that we have the same output format no matter the
+    # file type.
+    {
+        input_extensions: [ "tar", "tar.gz", "tgz", "tar.bz2", "tar.xz", "tar.zst", "zip", "whl" ]
+        output_extension: txt
+        mode: text
+        command: [ "bsdtar", "-tvf", "{input-path}" ]
+    }
+
+    # mupdf lays out the first page of epub as well as pdf.
+    #
+    # The trailing 1 is the page range.
+    {
+        input_extensions: [ "pdf", "epub" ]
+        output_extension: ppm
+        mode: image
+        command: [ "mutool", "draw", "-w", "1000", "-o", "{output-path}", "{input-path}", "1" ]
+    }
+
+    # thumbnail picks the frame least like its neighbours, so a video opening
+    # on black still gets a useful still. It does that by holding a batch of
+    # decoded frames in memory, and -frames:v bounds the output rather than the
+    # batch, so the scale in front of it is what keeps a 4K file from costing
+    # >1 GB to look at.
+    {
+        input_extensions: [ "mkv", "mp4", "webm" ]
+        output_extension: ppm
+        mode: image
+        command: [ "ffmpeg", "-i", "{input-path}", "-vf", "scale=-2:720,thumbnail=n=10", "-frames:v", "1", "{output-path}" ]
+    }
+]

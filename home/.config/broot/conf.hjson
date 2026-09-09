@@ -6,6 +6,11 @@ initial_mode: command
 # command line replaces it rather than adding to it.
 default_flags: "-c :open_preview"
 
+# Preview transformers
+imports: [
+    previews.hjson
+]
+
 verbs: [
     {
         key: g
@@ -22,9 +27,14 @@ verbs: [
 
     # Edit text files in this terminal and return back to broot when the editor
     # is closed.
+    #
+    # Only from the tree, because a focused preview panel offers the file it is
+    # previewing, and for anything a transformer touched that is the temporary
+    # copy rather than the file — editing it would lose the work on exit.
     {
         key: enter
         apply_to: text_file
+        panels: [ tree ]
         external: "nvim +{line} {file}"
         leave_broot: false
     }
