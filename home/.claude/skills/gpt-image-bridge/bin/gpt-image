@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Generate an image via OpenAI's gpt-image-2 through the codex CLI.
+# Generate an image through the codex CLI's image_generation tool.
 # Uses the logged-in ChatGPT subscription — no API key required.
 #
-# Usage: gpt-image-2 "<prompt>" <output.png> [--size WxH]
+# Which image model that tool reaches is the backend's decision: the CLI takes
+# no model argument for it and carries no model names of its own, so a new one
+# arrives here by being deployed, and naming a version anywhere below would
+# only date this file.
+#
+# Usage: gpt-image "<prompt>" <output.png> [--size WxH]
 #
 # If --size is omitted, the model picks its own dimensions.
 # Works on macOS, Linux, and Windows (Git Bash or WSL).
@@ -16,7 +21,7 @@
 set -euo pipefail
 
 if [[ $# -lt 2 ]]; then
-  echo "usage: gpt-image-2 \"<prompt>\" <output.png> [--size WxH]" >&2
+  echo "usage: gpt-image \"<prompt>\" <output.png> [--size WxH]" >&2
   exit 2
 fi
 
@@ -28,17 +33,17 @@ size=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --size) size="$2"; shift 2 ;;
-    *) echo "gpt-image-2: unknown arg: $1" >&2; exit 2 ;;
+    *) echo "gpt-image: unknown arg: $1" >&2; exit 2 ;;
   esac
 done
 
 if ! command -v codex >/dev/null 2>&1; then
-  echo "gpt-image-2: codex CLI not found on PATH. Install it ('brew install codex' or 'npm install -g @openai/codex') and run 'codex login'." >&2
+  echo "gpt-image: codex CLI not found on PATH. Install it ('brew install codex' or 'npm install -g @openai/codex') and run 'codex login'." >&2
   exit 127
 fi
 
 out_dir="$(cd "$(dirname "$out")" 2>/dev/null && pwd)" || {
-  echo "gpt-image-2: output dir does not exist: $(dirname "$out")" >&2
+  echo "gpt-image: output dir does not exist: $(dirname "$out")" >&2
   exit 2
 }
 out="$out_dir/$(basename "$out")"
@@ -54,7 +59,7 @@ fi
 # be outside the workspace, or in a path format its shell doesn't parse).
 # Instead it saves the image into a private temp workdir and the wrapper does
 # the final copy, which no sandbox restricts.
-workdir="$(mktemp -d "${TMPDIR:-/tmp}/gpt-image-2.XXXXXX")"
+workdir="$(mktemp -d "${TMPDIR:-/tmp}/gpt-image.XXXXXX")"
 # The log holds the full prompt and codex's output, so it lives inside the
 # 0700 workdir: beside it in a shared /tmp it would be world-readable, and a
 # local attacker racing the redirect could point that predictable path at a
@@ -70,7 +75,7 @@ if command -v cygpath >/dev/null 2>&1; then
   codex_workdir="$(cygpath -m "$workdir")"
 fi
 
-full_prompt="Use your image_generation tool (gpt-image-2) to create an image.
+full_prompt="Use your image_generation tool to create an image.
 
 PROMPT: ${prompt}${size_line}
 
@@ -81,7 +86,7 @@ Requirements:
 - Reply with only the file name of the saved PNG, nothing else."
 
 if ! codex exec --skip-git-repo-check -s workspace-write -C "$codex_workdir" "$full_prompt" </dev/null >"$log" 2>&1; then
-  echo "gpt-image-2: codex exec failed. Last 30 lines of log:" >&2
+  echo "gpt-image: codex exec failed. Last 30 lines of log:" >&2
   tail -n 30 "$log" >&2
   echo "(full log: $log)" >&2
   exit 1
@@ -94,14 +99,14 @@ if [[ ! -f "$img" ]]; then
 fi
 
 if [[ -z "$img" || ! -f "$img" ]]; then
-  echo "gpt-image-2: codex finished but produced no PNG in $workdir. Last 30 lines of log:" >&2
+  echo "gpt-image: codex finished but produced no PNG in $workdir. Last 30 lines of log:" >&2
   tail -n 30 "$log" >&2
   echo "(full log: $log)" >&2
   exit 1
 fi
 
 if [[ -d "$out" ]]; then
-  echo "gpt-image-2: output path is a directory: $out" >&2
+  echo "gpt-image: output path is a directory: $out" >&2
   exit 2
 fi
 
@@ -111,7 +116,7 @@ fi
 # a link to one of our own files would be written through. `mv` replaces the
 # link itself. The rename is also atomic, so an interrupted or short write can
 # never leave a half-written image where a good one used to be.
-staged="$(mktemp "$out_dir/.gpt-image-2.XXXXXX")"
+staged="$(mktemp "$out_dir/.gpt-image.XXXXXX")"
 trap 'rm -f "$staged"' EXIT
 cp "$img" "$staged"
 chmod 644 "$staged"  # mktemp creates 0600; publish the mode a plain cp would

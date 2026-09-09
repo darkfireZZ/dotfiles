@@ -28,6 +28,11 @@ prepend_path "$HOME/.nix-profile/bin"
 # None of these is on every system's default PATH
 prepend_path "$HOME/.cargo/bin"
 prepend_path "$HOME/.local/bin"
+# A skill that ships a command states that the command is on PATH rather than
+# naming a path to itself, so that the skill reads the same under every agent.
+# Putting its directory here is what makes that true, and is why nothing has to
+# link the command into a directory that already is on PATH.
+prepend_path "$HOME/.claude/skills/gpt-image-bridge/bin"
 # Last prepended ends up first, so our own commands win over installed ones.
 prepend_path "$HOME/.scripts"
 export PATH

@@ -1,13 +1,15 @@
 ---
 name: gpt-image-bridge
-description: Use when the user asks for an image, mockup, logo, avatar, hero image, illustration, diagram, visual reference, or any generated picture, or when a design skill needs an image produced. Bridges to OpenAI's gpt-image-2 through the codex CLI using a ChatGPT subscription — no API key.
+description: Use when the user asks for an image, mockup, logo, avatar, hero image, illustration, diagram, visual reference, or any generated picture, or when a design skill needs an image produced. Bridges to OpenAI's image generation through the codex CLI using a ChatGPT subscription — no API key.
 ---
 
 # gpt-image-bridge
 
-Generates an image by shelling out to the `codex` CLI, which calls OpenAI's
-`gpt-image-2` under the hood. Codex authenticates with a ChatGPT subscription,
-so no API key is involved.
+Generates an image by shelling out to the `codex` CLI and the
+`image_generation` tool built into it. Which image model that tool reaches is
+the backend's decision — the CLI takes no model argument for it — so a newer
+one arrives here by being deployed rather than by an edit. Codex authenticates
+with a ChatGPT subscription, so no API key is involved.
 
 **If your agent already has a native image generation tool, use that instead.**
 This skill exists for agents that have none; inside Codex itself it is dead
@@ -29,7 +31,7 @@ Do **not** use it for:
 ## How to call it
 
 ```bash
-gpt-image-2 "<prompt>" <absolute-output-path.png> [--size WxH]
+gpt-image "<prompt>" <absolute-output-path.png> [--size WxH]
 ```
 
 The command is on `PATH`; do not hardcode a path to it.
@@ -91,5 +93,9 @@ Local changes:
   publish the finished image by staging and renaming rather than copying onto
   the output path. Both close symlink races in a shared `/tmp`; the rationale
   sits at the `log=` assignment and the `staged=` assignment in
-  `bin/gpt-image-2`.
+  `bin/gpt-image`.
 - Point at the agent's own native image tool where it has one.
+- Name neither the command nor the prompt after a model version, as upstream's
+  `gpt-image-2` does. Which model the tool reaches is not something a caller
+  can choose, so a version in the name stated something this script does not
+  decide, and dated it the first time OpenAI shipped a new one.
