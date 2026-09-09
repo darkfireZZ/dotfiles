@@ -22,9 +22,9 @@ a relative target resolves inside the store tree: against a read-only duplicate
 if it names something `home/` also provides, and against nothing at all if it
 does not. Neither is likely to be what the link was written to mean.
 
-Nothing under `home/` is a link yet, so nothing is broken. `.claude/skills` in
-`unmigrated/` is, which makes this a blocker for migrating it rather than a
-hypothetical.
+Nothing under `home/` is a link yet, so nothing is broken. Nothing waiting in
+`unmigrated/` is one either: `.claude`'s two links were dropped rather than
+carried over, so the question is still open but no longer blocks anything.
 
 ## Point this machine's flake at the repository, not at a checkout
 
