@@ -29,6 +29,7 @@
     jq
     less
     libarchive # bsdtar, used for broot's archive previews
+    libreoffice
     man-pages
     mupdf
     neovim
