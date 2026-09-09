@@ -13,11 +13,5 @@
       }
     }
   },
-  "permissions": {
-    "allow": [
-      "Bash(node /home/darkfire/.claude/plugins/marketplaces/openai-codex/plugins/codex/scripts/codex-companion.mjs *)",
-      "Bash(node ~/.claude/plugins/marketplaces/openai-codex/plugins/codex/scripts/codex-companion.mjs *)"
-    ]
-  },
   "skipDangerousModePermissionPrompt": true
 }
