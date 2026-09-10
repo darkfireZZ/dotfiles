@@ -10,7 +10,12 @@
     };
 
     # Sources rather than flakes: the templates that modules/theme builds the
-    # terminal's and neovim's colors from.
+    # terminal's, neovim's and Claude Code's colors from.
+    tinted-claude-code = {
+      url = "github:tinted-theming/tinted-claude-code";
+      flake = false;
+    };
+
     tinted-shell = {
       url = "github:tinted-theming/tinted-shell";
       flake = false;
@@ -27,6 +32,7 @@
       self,
       nixpkgs,
       home-manager,
+      tinted-claude-code,
       tinted-shell,
       tinted-vim,
       ...
@@ -53,7 +59,9 @@
         { ... }:
         {
           imports = [ ./modules ];
-          _module.args = { inherit tinted-shell tinted-vim; };
+          _module.args = {
+            inherit tinted-claude-code tinted-shell tinted-vim;
+          };
         };
 
       # Builds a whole configuration for one account, for machines where

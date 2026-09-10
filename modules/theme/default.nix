@@ -13,6 +13,7 @@
 {
   imports = [
     ./broot.nix
+    ./claude-code.nix
     ./firefox.nix
     ./neovim.nix
     ./terminal.nix
