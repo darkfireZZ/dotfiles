@@ -23,8 +23,7 @@ let
   # as a key. Anything that is not a directory is deployed as one entry,
   # symbolic links included — a link is copied into the store verbatim and what
   # reaches $HOME points at that copy, so a relative target resolves inside the
-  # store tree rather than inside $HOME. See TODO.md: nothing under `home/` is
-  # a link yet, and what one should mean is undecided.
+  # store tree rather than inside $HOME.
   targetsBelow =
     dir: prefix:
     lib.concatLists (
