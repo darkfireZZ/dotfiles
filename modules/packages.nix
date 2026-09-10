@@ -34,6 +34,7 @@
     mupdf
     neovim
     newsboat
+    nodejs # runs the Codex plugin's hooks, which .claude/settings.json enables
     openconnect # used by .scripts/ethvpn
     pandoc
     (pass.withExtensions (exts: [ exts.pass-otp ]))
