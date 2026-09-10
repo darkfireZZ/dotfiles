@@ -32,11 +32,6 @@ non-primary output into a single variable, so a second external display makes
 than its current one. Decide what mirroring more than one display should do,
 then rewrite or replace it.
 
-## Empty unmigrated/
-
-Everything under `unmigrated/` still has to be reviewed and moved into `home/`,
-or dropped. The directory goes when it is empty, and the migration is done.
-
 ## Decide what a symbolic link under `home/` means
 
 A link is copied into the store verbatim and `$HOME` is linked to that copy, so
@@ -44,9 +39,10 @@ a relative target resolves inside the store tree: against a read-only duplicate
 if it names something `home/` also provides, and against nothing at all if it
 does not. Neither is likely to be what the link was written to mean.
 
-Nothing under `home/` is a link yet, so nothing is broken. Nothing waiting in
-`unmigrated/` is one either: `.claude`'s two links were dropped rather than
-carried over, so the question is still open but no longer blocks anything.
+Nothing under `home/` is a link yet, so nothing is broken and nothing is
+waiting on an answer: the migration that could have brought one in is done, and
+`.claude`'s two links were dropped rather than carried over. The question is
+open rather than blocking.
 
 ## Point this machine's flake at the repository, not at a checkout
 
