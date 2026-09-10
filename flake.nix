@@ -82,6 +82,60 @@
           ++ extraModules;
         };
 
+      # The test suite, run against pinned tools in a sandbox rather than
+      # against whatever the machine happens to have lying around.
+      #
+      # Each entry names a different shell and a different set of utilities to
+      # verify that these dotfiles install with a POSIX shell and nothing more.
+      checks.x86_64-linux =
+        let
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+
+          # home/ and test/ are taken separately rather than through the
+          # flake's whole source, so that editing the README does not rerun
+          # the suite.
+          suite =
+            name: shell: tools:
+            pkgs.runCommand "dotfiles-test-${name}" { } ''
+              mkdir checkout
+              cp -R ${./home} checkout/home
+              cp -R ${./test} checkout/test
+              chmod -R u+w checkout
+
+              # Everything the script and its test are allowed to need.
+              export PATH=${pkgs.lib.makeBinPath tools}
+              # So that the shell under test runs the script too, and not only
+              # the file that exercises it.
+              export DOTFILES_SHELL=${shell}
+
+              ${shell} checkout/test/install
+              touch $out
+            '';
+        in
+        {
+          # The reference for what a POSIX shell actually provides.
+          dash = suite "dash" "${pkgs.dash}/bin/dash" [
+            pkgs.coreutils
+            pkgs.findutils
+          ];
+
+          # One binary for the shell and every utility, with none of GNU's
+          # additions to either: the machine that has the least.
+          busybox = suite "busybox" "${pkgs.busybox}/bin/ash" [ pkgs.busybox ];
+
+          # What /bin/sh usually turns out to be.
+          bash = suite "bash" "${pkgs.bash}/bin/sh" [
+            pkgs.coreutils
+            pkgs.findutils
+          ];
+
+          shellcheck = pkgs.runCommand "dotfiles-shellcheck" { } ''
+            ${pkgs.shellcheck}/bin/shellcheck --shell=sh \
+              ${./home}/.scripts/dotfiles ${./test}/install
+            touch $out
+          '';
+        };
+
       # Taking the formatter from the pinned nixpkgs rather than from whatever
       # happens to be installed makes formatting a property of this repository
       # instead of a property of whoever is editing it.

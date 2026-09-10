@@ -1,0 +1,442 @@
+#!/bin/sh
+#
+# Exercise `dotfiles install` and `dotfiles uninstall` against a throwaway
+# $HOME.
+#
+# flake.nix runs this under several shells with a pinned, minimal PATH,
+# therefore proving that a shell, coreutils and findutils are sufficient to
+# run the script. This test script runs in the same environment.
+#
+# Usage: sh test/install
+
+set -e
+
+root=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
+script=${root}/home/.scripts/dotfiles
+
+failures=0
+fake=
+trap 'rm -rf "${fake}"' EXIT HUP INT TERM
+
+# A fresh $HOME per case, so that no case depends on what another left behind.
+setup() {
+    rm -rf "${fake}"
+    fake=$(mktemp -d)
+}
+
+# Run the script, against a given home and a given checkout.
+#
+# DOTFILES_SHELL names an interpreter to run it under. Without one the shebang
+# decides.
+invoke() {
+    invoke_home=$1
+    invoke_root=$2
+    shift 2
+    if [ -n "${DOTFILES_SHELL:-}" ]
+    then
+        HOME=${invoke_home} DOTFILES_DIR=${invoke_root} \
+            "${DOTFILES_SHELL}" "${script}" "$@"
+    else
+        HOME=${invoke_home} DOTFILES_DIR=${invoke_root} "${script}" "$@"
+    fi
+}
+
+# --without-nix on every call: this machine may well have Nix, and the link
+# path is what is being tested either way.
+dotfiles() {
+    invoke "${fake}" "${root}" "$@" --without-nix
+}
+
+# refuses <home> <checkout> <argument...>
+#
+# The script's own message is hidden: what is under test is that it refuses,
+# and the wording is free to change without a test having an opinion on it.
+refuses() {
+    refuses_home=$1
+    refuses_root=$2
+    shift 2
+    if invoke "${refuses_home}" "${refuses_root}" "$@" --without-nix \
+        > /dev/null 2>&1
+    then
+        return 1
+    fi
+}
+
+ok() {
+    printf '  ok    %s\n' "$*"
+}
+
+fail() {
+    printf '  FAIL  %s\n' "$*" >&2
+    failures=$((failures + 1))
+}
+
+# check <description> <command...>
+check() {
+    description=$1
+    shift
+    if "$@"
+    then
+        ok "${description}"
+    else
+        fail "${description}"
+    fi
+}
+
+check_not() {
+    description=$1
+    shift
+    if "$@"
+    then
+        fail "${description}"
+    else
+        ok "${description}"
+    fi
+}
+
+links_to() {
+    [ -L "$1" ] && [ "$(readlink "$1")" = "$2" ]
+}
+
+exists() {
+    [ -e "$1" ] || [ -L "$1" ]
+}
+
+is_real_directory() {
+    [ -d "$1" ] && [ ! -L "$1" ]
+}
+
+# Every file under home/, relative to it. The rule the script implements:
+# anything that is not a directory is one entry.
+targets() {
+    find "${root}/home" ! -type d | sort | while IFS= read -r found
+    do
+        printf '%s\n' "${found#"${root}"/home/}"
+    done
+}
+
+# How many lines of the first argument begin with the second as their first
+# word.
+count_actions() {
+    count_actions_seen=0
+    while IFS= read -r line
+    do
+        case ${line} in
+            "$2 "*) count_actions_seen=$((count_actions_seen + 1)) ;;
+        esac
+    done << EOF
+$1
+EOF
+    printf '%s\n' "${count_actions_seen}"
+}
+
+case_fresh_install() {
+    echo 'fresh install'
+    setup
+    output=$(dotfiles install)
+
+    missing=0
+    while IFS= read -r rel
+    do
+        if ! links_to "${fake}/${rel}" "${root}/home/${rel}"
+        then
+            missing=$((missing + 1))
+            printf '        %s is not a link into the checkout\n' "${rel}" >&2
+        fi
+    done << EOF
+$(targets)
+EOF
+    check 'every file under home/ is linked' [ "${missing}" -eq 0 ]
+
+    expected=$(targets | wc -l)
+    check 'one link reported per file' \
+        [ "$(count_actions "${output}" link)" -eq "${expected}" ]
+    check_not 'nothing is backed up' exists "${fake}/.dotfiles-backup"
+
+    # A directory is made, never linked, so that what a program writes into it
+    # cannot land in the checkout.
+    check 'directories are real directories' \
+        is_real_directory "${fake}/.config/nvim"
+}
+
+case_idempotent() {
+    echo 'second install'
+    setup
+    dotfiles install > /dev/null
+    output=$(dotfiles install)
+
+    # A run with nothing to do prints its summary and not another word.
+    check 'a second run changes nothing' \
+        [ "$(printf '%s\n' "${output}" | wc -l)" -eq 1 ]
+    check_not 'a second run backs nothing up' exists "${fake}/.dotfiles-backup"
+}
+
+case_displaces_a_real_file() {
+    echo 'a real file in the way'
+    setup
+    printf 'not from the repository\n' > "${fake}/.bashrc"
+    dotfiles install > /dev/null
+
+    check '.bashrc is now the link' \
+        links_to "${fake}/.bashrc" "${root}/home/.bashrc"
+
+    saved=$(find "${fake}/.dotfiles-backup" -name .bashrc)
+    check 'the displaced file was kept' [ -f "${saved}" ]
+    check 'the displaced file kept its content' \
+        [ "$(cat "${saved}")" = 'not from the repository' ]
+}
+
+case_displaces_a_foreign_link() {
+    echo 'a link to somewhere else in the way'
+    setup
+    # Somewhere else of our own making. A suite about needing nothing from the
+    # machine should not want a path out of its /etc either, and the sandbox
+    # the checks run in has almost none.
+    printf 'not from the repository\n' > "${fake}/.elsewhere"
+    ln -s "${fake}/.elsewhere" "${fake}/.inputrc"
+    dotfiles install > /dev/null
+
+    check '.inputrc is now the link' \
+        links_to "${fake}/.inputrc" "${root}/home/.inputrc"
+
+    saved=$(find "${fake}/.dotfiles-backup" -name .inputrc)
+    check 'the foreign link was kept, not followed' \
+        links_to "${saved}" "${fake}/.elsewhere"
+}
+
+case_prunes_dead_links() {
+    echo 'links left by files the checkout no longer has'
+    setup
+    dotfiles install > /dev/null
+    # As if home/.config/gone had been deleted upstream.
+    ln -s "${root}/home/.config/gone" "${fake}/.config/gone"
+    ln -s /nowhere/at/all "${fake}/.config/not-ours"
+    output=$(dotfiles install)
+
+    check_not 'a dead link into the checkout is removed' \
+        exists "${fake}/.config/gone"
+    check 'removing it is reported' \
+        [ "$(count_actions "${output}" prune)" -eq 1 ]
+    check 'a dead link to anywhere else is left alone' \
+        exists "${fake}/.config/not-ours"
+}
+
+case_uninstall() {
+    echo 'uninstall'
+    setup
+    printf 'not from the repository\n' > "${fake}/.bashrc"
+    dotfiles install > /dev/null
+    printf 'mine\n' > "${fake}/.keep-me"
+    printf 'mine too\n' > "${fake}/.elsewhere"
+    ln -s "${fake}/.elsewhere" "${fake}/.config/keep-me-too"
+    dotfiles uninstall > /dev/null
+
+    left=0
+    while IFS= read -r rel
+    do
+        if exists "${fake}/${rel}"
+        then
+            left=$((left + 1))
+            printf '        %s survived uninstall\n' "${rel}" >&2
+        fi
+    done << EOF
+$(targets)
+EOF
+    check 'no link from the checkout is left' [ "${left}" -eq 0 ]
+    check 'a file nobody deployed is left alone' [ -f "${fake}/.keep-me" ]
+    check 'a link nobody deployed is left alone' \
+        links_to "${fake}/.config/keep-me-too" "${fake}/.elsewhere"
+    check 'the backup is left alone' [ -d "${fake}/.dotfiles-backup" ]
+    check_not 'an emptied directory is gone' exists "${fake}/.config/nvim"
+    check 'a directory holding something else stays' [ -d "${fake}/.config" ]
+}
+
+case_dry_run() {
+    echo 'dry run'
+    setup
+    output=$(dotfiles install --dry-run)
+
+    check 'a dry run still reports what it would do' \
+        [ "$(count_actions "${output}" link)" -eq "$(targets | wc -l)" ]
+    check_not 'a dry run creates nothing' exists "${fake}/.bashrc"
+    check_not 'a dry run makes no directories' exists "${fake}/.config"
+}
+
+case_refuses_deploying_into_the_checkout() {
+    echo 'destinations that lie inside the checkout'
+    setup
+    check 'a home directory inside home/ is refused' \
+        refuses "${root}/home" "${root}" install
+
+    setup
+    ln -s "${root}/home/.config" "${fake}/.config"
+    check 'a directory linked into home/ is refused' \
+        refuses "${fake}" "${root}" install
+    check 'the sources it points at are untouched' \
+        [ -f "${root}/home/.config/nvim/init.vim" ]
+}
+
+case_displaces_a_file_where_a_directory_goes() {
+    echo 'a file where a directory has to go'
+    setup
+    printf 'not a directory\n' > "${fake}/.config"
+    dotfiles install > /dev/null
+
+    check '.config is now a directory' is_real_directory "${fake}/.config"
+    check 'what belongs under it is linked' \
+        links_to "${fake}/.config/nvim/init.vim" \
+        "${root}/home/.config/nvim/init.vim"
+
+    saved=$(find "${fake}/.dotfiles-backup" -name .config)
+    check 'the displaced file was kept' [ -f "${saved}" ]
+    check 'the displaced file kept its content' \
+        [ "$(cat "${saved}")" = 'not a directory' ]
+}
+
+case_backup_collision() {
+    echo 'a backup directory that is already taken'
+    # The name holds the current second, so the collision has to be set up
+    # within the same second the install reads it. That is nearly always the
+    # first try; the loop is here so that a clock tick landing in between
+    # costs a retry rather than a failed test.
+    attempt=1
+    refused=no
+    while [ "${attempt}" -le 5 ]
+    do
+        setup
+        printf 'mine\n' > "${fake}/.bashrc"
+        mkdir -p "${fake}/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+        if dotfiles install > /dev/null 2>&1
+        then
+            attempt=$((attempt + 1))
+        else
+            refused=yes
+            break
+        fi
+    done
+
+    check 'a taken backup directory stops the run' [ "${refused}" = yes ]
+    check 'the file it would have displaced is untouched' \
+        [ "$(cat "${fake}/.bashrc")" = 'mine' ]
+    check_not 'and nothing was linked' exists "${fake}/.inputrc"
+}
+
+case_prunes_links_in_dropped_directories() {
+    echo 'links in a directory home/ no longer defines'
+    setup
+    dotfiles install > /dev/null
+    # What is left after a whole directory is deleted from home/: a walk over
+    # the tree as it is now never looks in either of these places.
+    mkdir -p "${fake}/.config/dropped" "${fake}/.dropped-entirely"
+    ln -s "${root}/home/.config/dropped/conf" "${fake}/.config/dropped/conf"
+    ln -s "${root}/home/.dropped-entirely/conf" \
+        "${fake}/.dropped-entirely/conf"
+
+    dotfiles install > /dev/null
+    check_not 'install prunes one below a directory it still has' \
+        exists "${fake}/.config/dropped/conf"
+    check_not 'install prunes one below a directory it does not' \
+        exists "${fake}/.dropped-entirely/conf"
+
+    ln -s "${root}/home/.dropped-entirely/conf" \
+        "${fake}/.dropped-entirely/conf"
+    dotfiles uninstall > /dev/null
+    check_not 'uninstall prunes it too' exists "${fake}/.dropped-entirely/conf"
+}
+
+case_backup_is_never_swept() {
+    echo 'the backup during a sweep'
+    setup
+    dotfiles install > /dev/null
+    # Nothing the script puts here can look like this, since a link it owns is
+    # relinked rather than displaced. Planted by hand, because what is being
+    # checked is that the backup is out of the sweep's reach by construction.
+    mkdir -p "${fake}/.dotfiles-backup/by-hand"
+    ln -s "${root}/home/.config/gone" "${fake}/.dotfiles-backup/by-hand/gone"
+    dotfiles install > /dev/null
+
+    check 'the sweep does not enter it' \
+        exists "${fake}/.dotfiles-backup/by-hand/gone"
+}
+
+case_checkout_inside_home_is_not_swept() {
+    echo 'a checkout that lies inside the home directory'
+    setup
+    mkdir -p "${fake}/proj/dotfiles"
+    cp -R "${root}/home" "${fake}/proj/dotfiles/home"
+    # The checkout under test can be a read-only one out of the store, and a
+    # copy of it keeps those modes.
+    chmod -R u+w "${fake}/proj/dotfiles/home"
+    inner=${fake}/proj/dotfiles
+    # A file of the repository that happens to be a broken link into home/.
+    # Ours by every test the sweep applies, and deleting it would delete a
+    # source rather than a deployed copy of one.
+    ln -s "${inner}/home/.config/nothing" "${inner}/home/.config/source-link"
+    invoke "${fake}" "${inner}" install --without-nix > /dev/null
+
+    check 'the link under home/ is left where it is' \
+        exists "${inner}/home/.config/source-link"
+    check 'its deployed copy is made all the same' \
+        links_to "${fake}/.config/source-link" \
+        "${inner}/home/.config/source-link"
+}
+
+case_uninstall_removes_stale_links() {
+    echo 'links to files the checkout no longer has'
+    setup
+    dotfiles install > /dev/null
+    # What is left after a file is deleted from home/ upstream: still ours,
+    # still deployed, and no longer in the walk that finds the rest.
+    ln -s "${root}/home/.config/gone" "${fake}/.config/gone"
+    dotfiles uninstall > /dev/null
+
+    check_not 'uninstall takes the stale link too' exists "${fake}/.config/gone"
+}
+
+case_ownership_is_not_a_prefix() {
+    echo 'a link whose target only starts inside the checkout'
+    setup
+    dotfiles install > /dev/null
+    # Matches home/ as a string, resolves somewhere else entirely. Nothing this
+    # script writes looks like that, so it belongs to whoever made it.
+    ln -s "${root}/home/../../elsewhere/file" "${fake}/.config/not-really-ours"
+    dotfiles install > /dev/null
+    check 'install does not prune it' exists "${fake}/.config/not-really-ours"
+    dotfiles uninstall > /dev/null
+    check 'uninstall does not remove it' exists "${fake}/.config/not-really-ours"
+}
+
+case_refusals() {
+    echo 'refusals'
+    setup
+    check 'a directory that is not a checkout is refused' \
+        refuses "${fake}" "${fake}" install
+    check 'an unknown argument is refused' \
+        refuses "${fake}" "${root}" install --nonsense
+}
+
+case_fresh_install
+case_idempotent
+case_displaces_a_real_file
+case_displaces_a_foreign_link
+case_prunes_dead_links
+case_uninstall
+case_dry_run
+case_refuses_deploying_into_the_checkout
+case_displaces_a_file_where_a_directory_goes
+case_backup_collision
+case_prunes_links_in_dropped_directories
+case_backup_is_never_swept
+case_checkout_inside_home_is_not_swept
+case_uninstall_removes_stale_links
+case_ownership_is_not_a_prefix
+case_refusals
+
+echo
+if [ "${failures}" -eq 0 ]
+then
+    echo 'all checks passed'
+else
+    printf '%s check(s) failed\n' "${failures}" >&2
+    exit 1
+fi
