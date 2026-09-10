@@ -6,10 +6,19 @@ initial_mode: command
 # command line replaces it rather than adding to it.
 default_flags: "-c :open_preview"
 
-# Preview transformers
 imports: [
+    # Preview transformers
     previews.hjson
+    # Color scheme
+    skin.hjson
 ]
+
+# broot doesn't seem to support a custom color scheme for syntax highlighting.
+# So we hardcode a theme here.
+#
+# If broot add support for custom syntax highlighting themes at some point this
+# should be removed.
+syntax_theme: EightiesDark
 
 verbs: [
     {

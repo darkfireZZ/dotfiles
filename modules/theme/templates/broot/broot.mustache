@@ -1,0 +1,118 @@
+# {{scheme-name}}, built from the scheme these dotfiles carry.
+# Imported from conf.hjson; edit the scheme or this template, not the output.
+#
+# An entry is "foreground background attributes", and everything after a '/' is
+# the same for a panel that does not have the focus. Hjson starts a comment at
+# '#', so an entry naming a colour by hex has to be quoted whole.
+#
+# Backgrounds are mostly 'none', which leaves whatever the terminal draws. That
+# is base00 here, because the terminal's colours come from this same scheme, and
+# it means a transparent terminal stays transparent behind broot.
+
+skin: {
+
+    # The tree, and what the names in it are.
+    default: "#{{base05-hex}} none / #{{base04-hex}} none"
+    tree: "#{{base02-hex}} none / #{{base01-hex}} none"
+    parent: "#{{base04-hex}} none / #{{base03-hex}} none"
+    file: "#{{base05-hex}} none / #{{base04-hex}} none"
+    directory: "#{{base0D-hex}} none bold / #{{base0D-hex}} none"
+    exe: "#{{base0B-hex}} none"
+    link: "#{{base0C-hex}} none"
+    pruning: "#{{base03-hex}} none italic"
+    file_error: "#{{base08-hex}} none"
+    sparse: "#{{base09-hex}} none"
+
+    # Where a search matched: in the name, and in the content.
+    char_match: "#{{base0A-hex}} none bold"
+    content_match: "#{{base0A-hex}} none bold"
+    content_extract: "#{{base0C-hex}} none"
+
+    # The columns beside the names. Write is the one worth noticing, so it
+    # takes the colour this scheme uses for danger.
+    perm__: "#{{base03-hex}} none"
+    perm_r: "#{{base0A-hex}} none"
+    perm_w: "#{{base08-hex}} none"
+    perm_x: "#{{base0B-hex}} none"
+    owner: "#{{base0E-hex}} none"
+    group: "#{{base0F-hex}} none"
+    count: "#{{base04-hex}} none"
+    dates: "#{{base03-hex}} none"
+    device_id_major: "#{{base0E-hex}} none"
+    device_id_sep: "#{{base03-hex}} none"
+    device_id_minor: "#{{base0E-hex}} none"
+
+    # Git, following the colours a diff would use.
+    git_branch: "#{{base0E-hex}} none"
+    git_insertions: "#{{base0B-hex}} none"
+    git_deletions: "#{{base08-hex}} none"
+    git_status_current: "#{{base03-hex}} none"
+    git_status_modified: "#{{base0A-hex}} none"
+    git_status_new: "#{{base0B-hex}} none bold"
+    git_status_ignored: "#{{base02-hex}} none"
+    git_status_conflicted: "#{{base08-hex}} none"
+    git_status_other: "#{{base09-hex}} none"
+
+    # The selected line, and the input at the bottom. The mark is what modal
+    # mode shows while the input is not focused, so it is meant to catch the
+    # eye rather than blend in.
+    selected_line: "none #{{base02-hex}} / none #{{base01-hex}}"
+    input: "#{{base05-hex}} none / #{{base03-hex}} none"
+    mode_command_mark: "#{{base00-hex}} #{{base0E-hex}} bold"
+
+    # The flags at the right of the status line, eg 'h:n gi:y'.
+    flag_label: "#{{base04-hex}} #{{base01-hex}}"
+    flag_value: "#{{base0A-hex}} #{{base01-hex}} bold"
+
+    # The status line, and the line describing a verb about to run.
+    status_normal: "#{{base05-hex}} #{{base01-hex}} / #{{base03-hex}} #{{base01-hex}}"
+    status_italic: "#{{base0A-hex}} #{{base01-hex}} / #{{base03-hex}} #{{base01-hex}}"
+    status_bold: "#{{base0A-hex}} #{{base01-hex}} bold / #{{base03-hex}} #{{base01-hex}}"
+    status_code: "#{{base0C-hex}} #{{base01-hex}} / #{{base03-hex}} #{{base01-hex}}"
+    status_ellipsis: "#{{base04-hex}} #{{base01-hex}} / #{{base03-hex}} #{{base01-hex}}"
+    status_error: "#{{base07-hex}} #{{base08-hex}}"
+    status_job: "#{{base0A-hex}} #{{base01-hex}}"
+    purpose_normal: "#{{base05-hex}} #{{base01-hex}}"
+    purpose_italic: "#{{base0A-hex}} #{{base01-hex}}"
+    purpose_bold: "#{{base0A-hex}} #{{base01-hex}} bold"
+    purpose_ellipsis: "#{{base04-hex}} #{{base01-hex}}"
+
+    scrollbar_track: "#{{base01-hex}} none / #{{base01-hex}} none"
+    scrollbar_thumb: "#{{base03-hex}} none / #{{base02-hex}} none"
+
+    # The help screen, which is rendered as markdown.
+    help_paragraph: "#{{base05-hex}} none"
+    help_bold: "#{{base0A-hex}} none bold"
+    help_italic: "#{{base0C-hex}} none italic"
+    help_code: "#{{base05-hex}} #{{base01-hex}}"
+    help_headers: "#{{base0D-hex}} none bold"
+    help_table_border: "#{{base02-hex}} none"
+
+    # The preview panel. A match there sets both colours: only the background
+    # would leave whatever the syntax highlighter chose on top of it.
+    preview: "#{{base05-hex}} none / #{{base04-hex}} none"
+    preview_title: "#{{base06-hex}} #{{base01-hex}} / #{{base04-hex}} #{{base01-hex}}"
+    preview_line_number: "#{{base03-hex}} #{{base01-hex}}"
+    preview_separator: "#{{base02-hex}} none"
+    preview_match: "#{{base00-hex}} #{{base0A-hex}}"
+    staging_area_title: "#{{base06-hex}} #{{base01-hex}} / #{{base04-hex}} #{{base01-hex}}"
+
+    # The hex preview, one colour per kind of byte.
+    hex_null: "#{{base03-hex}} none"
+    hex_ascii_graphic: "#{{base05-hex}} none"
+    hex_ascii_whitespace: "#{{base0B-hex}} none"
+    hex_ascii_other: "#{{base09-hex}} none"
+    hex_non_ascii: "#{{base08-hex}} none"
+
+    # How full a filesystem is, green through to red.
+    good_to_bad_0: "#{{base0B-hex}}"
+    good_to_bad_1: "#{{base0B-hex}}"
+    good_to_bad_2: "#{{base0B-hex}}"
+    good_to_bad_3: "#{{base0C-hex}}"
+    good_to_bad_4: "#{{base0C-hex}}"
+    good_to_bad_5: "#{{base0A-hex}}"
+    good_to_bad_6: "#{{base0A-hex}}"
+    good_to_bad_7: "#{{base09-hex}}"
+    good_to_bad_8: "#{{base09-hex}}"
+    good_to_bad_9: "#{{base08-hex}}"
+}

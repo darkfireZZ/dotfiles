@@ -1,0 +1,9 @@
+# Placeholder for the actual broot skin (color scheme).
+#
+# This is a workaround because at the time of writing broot does't seem to
+# support optional imports. Since these dotfiles are written with the goal of
+# degrading gracefully if something is missing, in this case the color scheme,
+# we need something to import.
+#
+# This file should be removed if broot adds support for optional imports or
+# some alternative, more elegant way of achieving the same.
