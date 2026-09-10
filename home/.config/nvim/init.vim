@@ -1,7 +1,10 @@
 
 " Tinted-theming color scheme, requires termguicolors.
+"
+" silent! so neovim keeps working without complaining if the color scheme is
+" missing.
 set termguicolors
-colorscheme theme
+silent! colorscheme theme
 
 " Absolute line number next to cursor.
 set number

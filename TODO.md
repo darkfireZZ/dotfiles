@@ -24,18 +24,6 @@ Decide what the copy is — files, or links back into a checkout — and what
 running it a second time does, then write it. It cannot depend on anything the
 machine may not have, which rules out most of what would otherwise do the job.
 
-## Let neovim start without a built colorscheme
-
-`home/.config/nvim/init.vim` says `colorscheme theme`, and the colorscheme it
-names is built by `modules/theme`. Without it every start prints `E185: Cannot
-find color scheme 'theme'` and stops at `Press ENTER or type command to
-continue`, which is precisely the failure a copy of `home/` onto a machine
-without Nix is supposed not to have.
-
-`silent!` in front of it is enough — neovim already falls back to its own
-colors, so unlike broot, which refuses to start on an import it cannot find and
-needs a placeholder file to import, there is nothing here to supply.
-
 ## Replace mirror-screen
 
 `home/.scripts/mirror-screen` only handles the simple case. It collects every
