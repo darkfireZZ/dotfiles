@@ -15,14 +15,19 @@ the work is to find the third option — an entry built from the environment, an
 installer that writes the machine's flake, or something else — rather than to
 add the list.
 
-## Install where there is no Nix at all
+## Install without Nix in one command
 
-Nothing deploys `home/` without Nix. Copying it by hand is what is left, which
-is neither one command nor repeatable when the repository changes.
+`dotfiles install` deploys `home/` as links into the checkout and
+`dotfiles uninstall` takes them away again, so the configuration itself now
+arrives repeatably. Getting the checkout onto the machine is still a clone by
+hand, so the whole of it is two commands and one of them is written down
+nowhere.
 
-Decide what the copy is — files, or links back into a checkout — and what
-running it a second time does, then write it. It cannot depend on anything the
-machine may not have, which rules out most of what would otherwise do the job.
+Write the bootstrap that a README can be copied from, and have it hand over to
+`dotfiles install`. It serves *Install with one command where there is Nix* as
+well, so it wants writing once rather than twice. `dotfiles update` — pull,
+then install again — is the other half of living with a checkout, and does not
+exist either.
 
 ## Replace mirror-screen
 

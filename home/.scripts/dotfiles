@@ -1,0 +1,547 @@
+#!/bin/sh
+#
+# Install these dotfiles on a machine that has no Nix, and remove them again.
+#
+# Every file under home/ becomes a symbolic link at the same path within $HOME,
+# pointing back into a checkout of this repo. Directories are created rather
+# than linked, so that a program writing into a directory cannot write into the
+# repository.
+#
+# Nothing records what was deployed, because the checkout already does: a link
+# into it is ours and a link anywhere else is not, which is all `uninstall`
+# needs to know. modules/files.nix is this same rule under Nix, with a store
+# path in place of the checkout.
+#
+# Nothing is ever deleted. Whatever is already at a path this deploys to is
+# moved into ~/.dotfiles-backup rather than replaced, so that one command can
+# be the whole install without costing anyone a file.
+#
+# POSIX sh, and nothing beyond a shell and coreutils, because this is what runs
+# on a machine where nothing has been arranged yet. That rules out `readlink
+# -f`, `find -maxdepth` and every bashism.
+
+# We want the script to stop rather than continue with half of $HOME deployed.
+set -e
+
+usage() {
+    cat << EOF
+Usage: dotfiles <command> [options]
+
+Commands:
+  install        Link every file under home/ into \$HOME
+  uninstall      Remove those links again
+  help           Show this message
+
+Options:
+  --without-nix  Deploy from checkout even where Nix is installed
+  --dry-run      Report what would happen, change nothing
+
+Environment:
+  DOTFILES_DIR   The checkout to deploy from. Derived from this script's own
+                 location when unset.
+EOF
+}
+
+die() {
+    printf 'dotfiles: %s\n' "$@" >&2
+    exit 1
+}
+
+say() {
+    printf '%s\n' "$*"
+}
+
+# Run a command, unless this is a dry run.
+run() {
+    if [ "${dry_run}" = yes ]
+    then
+        return 0
+    fi
+    "$@"
+}
+
+# The physical path of an existing directory, with every symbolic link along
+# the way resolved. `readlink -f` would do it in one word, but is not portable.
+physical() {
+    (CDPATH='' cd -P -- "$1" && pwd -P)
+}
+
+# Locate the checkout this script belongs to, as `root`.
+#
+# $0 is followed through symbolic links because after an install the copy on
+# PATH is one: ~/.scripts/dotfiles points back here. Reached through a
+# Nix-deployed copy the link lands in the store instead, which is not a
+# checkout and fails the check below - correctly, since that is the other
+# install path and not this one.
+resolve_root() {
+    if [ -n "${DOTFILES_DIR:-}" ]
+    then
+        candidate=${DOTFILES_DIR}
+    else
+        self=$0
+        # A bare name came from PATH and has no directory to resolve against.
+        case ${self} in
+            */*) ;;
+            *) self=$(command -v -- "${self}") ;;
+        esac
+        while [ -L "${self}" ]
+        do
+            link=$(readlink "${self}")
+            case ${link} in
+                /*) self=${link} ;;
+                *) self=$(dirname "${self}")/${link} ;;
+            esac
+        done
+        # home/.scripts/dotfiles, so the checkout is two directories further up.
+        candidate=$(dirname "${self}")/../..
+    fi
+
+    if [ ! -d "${candidate}" ]
+    then
+        die "no such directory: ${candidate}"
+    fi
+    root=$(physical "${candidate}")
+
+    # We use the existence of this program as a proxy to check whether ${root}
+    # is a checkout of these dotfiles.
+    if [ ! -f "${root}/home/.scripts/dotfiles" ]
+    then
+        die "${root} is not a dotfiles checkout" \
+            "set DOTFILES_DIR to one, or run this from within it"
+    fi
+}
+
+# Every file under home/, as a path relative to it.
+#
+# Anything that is not a directory is one entry, symbolic links included, which
+# is the rule modules/files.nix follows as well. Sorted so that two runs report
+# in the same order.
+targets() {
+    find "${root}/home" ! -type d | sort | while IFS= read -r found
+    do
+        printf '%s\n' "${found#"${root}"/home/}"
+    done
+}
+
+# Every directory under home/, relative to it, parents before children. home/
+# itself is the empty string, standing for $HOME.
+source_dirs() {
+    find "${root}/home" -type d | sort | while IFS= read -r found
+    do
+        stripped=${found#"${root}"/home}
+        printf '%s\n' "${stripped#/}"
+    done
+}
+
+# The destination a relative path names.
+destination() {
+    printf '%s\n' "${home_dir}${1:+/$1}"
+}
+
+# Whether a path is a link this checkout deployed.
+#
+# Ours means an absolute path under home/ with no `..` in it. A link we made
+# never has one, and one that does could lead anywhere, so it belongs to
+# whoever made it and is left alone.
+owned_link() {
+    if [ ! -L "$1" ]
+    then
+        return 1
+    fi
+    case $(readlink "$1") in
+        *../* | */..) return 1 ;;
+        "${root}"/home/*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+# Whether something that is not ours is where a file has to go.
+#
+# -e alone would not do: it follows the link, so a link pointing nowhere
+# would look like nothing at all, and it is as much in the way as a file.
+file_in_the_way() {
+    if owned_link "$1"
+    then
+        return 1
+    fi
+    [ -L "$1" ] || [ -e "$1" ]
+}
+
+# Whether something that is not a directory is where a directory has to go.
+dir_in_the_way() {
+    if [ ! -L "$1" ] && [ ! -e "$1" ]
+    then
+        return 1
+    fi
+    [ ! -d "$1" ]
+}
+
+# Refuse a source name the enumeration cannot carry, and an empty tree.
+#
+# find's output is split on newlines, so a file under home/ whose name contains
+# one would be read as two paths, the second of which could be anything at all
+# - `../victim` included. No file here has such a name; this makes the mistake
+# loud rather than a write to the wrong place. An empty result likewise means
+# the walk failed rather than that there is nothing to do, since the pipelines
+# above report their reader's exit status and not find's.
+check_targets() {
+    any=no
+    while IFS= read -r rel
+    do
+        if [ -z "${rel}" ]
+        then
+            continue
+        fi
+        any=yes
+        case ${rel} in
+            /* | .. | ../* | */../* | */..)
+                die "cannot deploy ${rel}: that path leads out of \$HOME" \
+                    "a file under home/ with a newline in its name does this"
+                ;;
+        esac
+        if [ ! -e "${root}/home/${rel}" ] && [ ! -L "${root}/home/${rel}" ]
+        then
+            die "cannot deploy ${rel}: no such file in the checkout"
+        fi
+    done << EOF
+$(targets)
+EOF
+    if [ "${any}" = no ]
+    then
+        die "found no files under ${root}/home to deploy"
+    fi
+}
+
+# Refuse to deploy into the checkout, however the path gets there.
+#
+# $HOME inside home/, or ~/.config being a link into home/.config, both make
+# every source file look like a file in the way: it would be moved to the
+# backup and replaced by a link to itself. Resolving each destination that is
+# already a directory catches every spelling of it, and only those can be
+# links elsewhere - the rest are either made here or moved aside first.
+check_destinations() {
+    while IFS= read -r reldir
+    do
+        dir=$(destination "${reldir}")
+        if [ ! -d "${dir}" ]
+        then
+            continue
+        fi
+        # Assigned rather than substituted into `case`, so that a directory
+        # that cannot be resolved stops the run instead of quietly passing
+        # the check it was supposed to fail.
+        resolved=$(physical "${dir}")
+        case ${resolved} in
+            "${root}" | "${root}"/*)
+                die "${dir} lies inside the checkout at ${root}" \
+                    "deploying there would replace the sources with links to themselves"
+                ;;
+        esac
+    done << EOF
+$(source_dirs)
+EOF
+}
+
+# Create the directory this run's displaced files go into.
+#
+# `mkdir` and not `mkdir -p`: a name already taken means another run holds it,
+# and sharing one would let the two overwrite each other's copy of the same
+# file. There is no safe way to go on from there, so the run stops - which is
+# why `reserve_backup`, its only caller, claims the name before anything has
+# moved.
+open_backup() {
+    backup_dir=${home_dir}/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)
+    if [ "${dry_run}" = yes ]
+    then
+        return 0
+    fi
+    mkdir -p "${home_dir}/.dotfiles-backup"
+    if ! mkdir "${backup_dir}" 2> /dev/null
+    then
+        die "${backup_dir} already exists" \
+            "another install may be running"
+    fi
+}
+
+# Claim the backup directory when this run is going to need one.
+#
+# Doing it here rather than at the first file that needs moving is what makes
+# a taken name refuse the run while there is still nothing to undo.
+reserve_backup() {
+    while IFS= read -r rel
+    do
+        if [ -n "${rel}" ] && file_in_the_way "$(destination "${rel}")"
+        then
+            open_backup
+            return 0
+        fi
+    done << EOF
+$(targets)
+EOF
+
+    while IFS= read -r reldir
+    do
+        if [ -n "${reldir}" ] && dir_in_the_way "$(destination "${reldir}")"
+        then
+            open_backup
+            return 0
+        fi
+    done << EOF
+$(source_dirs)
+EOF
+}
+
+# Move what is in the way into the backup, rather than delete it.
+back_up() {
+    # The backup dir is reserved before any changes are made. Arriving without
+    # one means $HOME gained a file while this script was running.
+    if [ -z "${backup_dir}" ]
+    then
+        die "$1 is in the way, and nothing was at the start of this run" \
+            "\$HOME changed underneath it; try again"
+    fi
+    run mkdir -p "$(dirname "${backup_dir}/$1")"
+    run mv "$(destination "$1")" "${backup_dir}/$1"
+    backed_up=$((backed_up + 1))
+    say "backup   $1"
+}
+
+install_one() {
+    rel=$1
+    src=${root}/home/${rel}
+    dst=$(destination "${rel}")
+
+    if owned_link "${dst}"
+    then
+        if [ "$(readlink "${dst}")" = "${src}" ]
+        then
+            unchanged=$((unchanged + 1))
+            return 0
+        fi
+        # Ours, from a path this file no longer has. Replacing it loses
+        # nothing, so it does not go to the backup.
+        run rm "${dst}"
+        relinked=$((relinked + 1))
+        say "relink   ${rel}"
+    elif file_in_the_way "${dst}"
+    then
+        back_up "${rel}"
+    else
+        linked=$((linked + 1))
+        say "link     ${rel}"
+    fi
+
+    run ln -s "${src}" "${dst}"
+}
+
+# Every symbolic link under $HOME, on this filesystem.
+#
+# Two directories are never entered. The backup, so that leaving it alone is a
+# property of this code rather than of what happens to be in it. And the
+# checkout, when it lies inside $HOME: a link under home/ pointing into home/
+# is a file of the repository, and deleting one because it is broken would be
+# deleting the source rather than a copy of it.
+links_below_home() {
+    find "${home_dir}" -xdev \
+        \( -path "${home_dir}/.dotfiles-backup" -o -path "${root}" \) -prune \
+        -o -type l -print | sort
+}
+
+# Remove the links of files this checkout no longer has.
+#
+# Deleting a file from home/ leaves a link in $HOME aimed at a path that is now
+# gone. Broken and ours means dead, and nothing that is not ours can be both,
+# so the whole of $HOME can be searched. Searching only the directories home/
+# defines today would be cheaper and would miss exactly the links left behind
+# when a directory is dropped from it - the case that most needs finding.
+prune_dead_links() {
+    while IFS= read -r entry
+    do
+        if [ -z "${entry}" ] || ! owned_link "${entry}"
+        then
+            continue
+        fi
+        # Gone means nothing at all is at that path. Asking whether the link
+        # resolves would follow the whole chain, and a source that is itself a
+        # link to something absent is a file of the repository saying so, not
+        # a leftover of an install.
+        source=$(readlink "${entry}")
+        if [ -e "${source}" ] || [ -L "${source}" ]
+        then
+            continue
+        fi
+        run rm "${entry}"
+        pruned=$((pruned + 1))
+        say "prune    ${entry#"${home_dir}"/}"
+    done << EOF
+$(links_below_home)
+EOF
+}
+
+install_all() {
+    # Before the first directory is made, so that a backup directory whose
+    # name is taken stops the run with nothing yet to undo.
+    reserve_backup
+
+    while IFS= read -r reldir
+    do
+        dst=$(destination "${reldir}")
+        if dir_in_the_way "${dst}"
+        then
+            back_up "${reldir}"
+        fi
+        run mkdir -p "${dst}"
+    done << EOF
+$(source_dirs)
+EOF
+
+    while IFS= read -r rel
+    do
+        if [ -n "${rel}" ]
+        then
+            install_one "${rel}"
+        fi
+    done << EOF
+$(targets)
+EOF
+
+    prune_dead_links
+
+    # Not on a dry run and only if a backup was actually created.
+    if [ "${backed_up}" -gt 0 ] && [ "${dry_run}" = no ]
+    then
+        say "displaced files are under ${backup_dir}"
+    fi
+}
+
+uninstall_all() {
+    while IFS= read -r rel
+    do
+        if [ -z "${rel}" ] || ! owned_link "$(destination "${rel}")"
+        then
+            continue
+        fi
+        run rm "$(destination "${rel}")"
+        removed=$((removed + 1))
+        say "remove   ${rel}"
+    done << EOF
+$(targets)
+EOF
+
+    # The links of files deleted from home/ since the install are not in the
+    # walk above, and are just as much ours to take away.
+    prune_dead_links
+
+    # Deepest first, so that a directory emptied by its own children can go
+    # too. Reverse order does that: a child's path extends its parent's, so it
+    # sorts after it. rmdir refuses a directory holding anything else, which is
+    # exactly the wanted behaviour, so its failure is ignored.
+    while IFS= read -r reldir
+    do
+        if [ -n "${reldir}" ]
+        then
+            run rmdir "$(destination "${reldir}")" 2> /dev/null || true
+        fi
+    done << EOF
+$(source_dirs | sort -r)
+EOF
+
+    if [ -d "${home_dir}/.dotfiles-backup" ]
+    then
+        say "${home_dir}/.dotfiles-backup was left alone"
+    fi
+}
+
+# Join the counts that are not zero, so that a plain install reports what it
+# did rather than five zeroes.
+add_count() {
+    if [ "$1" -eq 0 ]
+    then
+        return 0
+    fi
+    if [ -n "${summary}" ]
+    then
+        summary="${summary}, "
+    fi
+    summary="${summary}$1 $2"
+}
+
+action=
+dry_run=no
+without_nix=no
+
+while [ "$#" -gt 0 ]
+do
+    case $1 in
+        install | uninstall | help) action=$1 ;;
+        -h | --help) action=help ;;
+        --without-nix) without_nix=yes ;;
+        --dry-run) dry_run=yes ;;
+        *) die "unknown argument: $1" ;;
+    esac
+    shift
+done
+
+if [ "${action}" = help ]
+then
+    usage
+    exit 0
+fi
+
+if [ -z "${action}" ]
+then
+    usage >&2
+    exit 2
+fi
+
+if [ -z "${HOME:-}" ] || [ ! -d "${HOME}" ]
+then
+    die "HOME is not a directory: ${HOME:-unset}"
+fi
+home_dir=$(physical "${HOME}")
+
+resolve_root
+
+# Where there is Nix, home-manager deploys the same files, and two things
+# owning one path is worse than doing nothing.
+if [ "${without_nix}" = no ] && command -v nix > /dev/null 2>&1
+then
+    die "Nix is installed, and the Nix install path is not written yet" \
+        "see TODO.md; pass --without-nix to deploy from a checkout"
+fi
+
+linked=0
+relinked=0
+backed_up=0
+pruned=0
+unchanged=0
+removed=0
+backup_dir=
+
+# Everything that can refuse the whole run happens before anything is written.
+check_targets
+check_destinations
+
+case ${action} in
+    install) install_all ;;
+    uninstall) uninstall_all ;;
+esac
+
+summary=
+add_count "${linked}" 'linked'
+add_count "${relinked}" 'relinked'
+add_count "${backed_up}" 'backed up'
+add_count "${pruned}" 'pruned'
+add_count "${removed}" 'removed'
+add_count "${unchanged}" 'unchanged'
+if [ -z "${summary}" ]
+then
+    summary='nothing to do'
+fi
+
+if [ "${dry_run}" = yes ]
+then
+    say "dry run: ${summary}"
+else
+    say "${summary}"
+fi

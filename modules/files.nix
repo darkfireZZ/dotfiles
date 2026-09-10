@@ -4,6 +4,10 @@
 # there is no second place recording which files exist for the tree to drift
 # away from. That is also why the files sit at their real relative paths rather
 # than in a flat directory with a mapping beside it — the layout is the mapping.
+#
+# `home/.scripts/dotfiles` is this same rule where there is no Nix, linking into
+# a checkout rather than into the store. The two have to agree on what counts as
+# a deployed file, so a change to one belongs in the other.
 { lib, ... }:
 
 let
