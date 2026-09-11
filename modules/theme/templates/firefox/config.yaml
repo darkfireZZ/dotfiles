@@ -1,3 +1,0 @@
-userChrome:
-  filename: userChrome.css
-  supported-systems: [base16, base24]

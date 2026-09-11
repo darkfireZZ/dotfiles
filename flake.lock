@@ -40,58 +40,7 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs",
-        "tinted-claude-code": "tinted-claude-code",
-        "tinted-shell": "tinted-shell",
-        "tinted-vim": "tinted-vim"
-      }
-    },
-    "tinted-claude-code": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1786840515,
-        "narHash": "sha256-BgFgYy/QzTTdtbLj2BOVubx9aRml/O6n1knYqLxIfVg=",
-        "owner": "tinted-theming",
-        "repo": "tinted-claude-code",
-        "rev": "a364007a6a17d9e99eda4035033e277b65b2cdfb",
-        "type": "github"
-      },
-      "original": {
-        "owner": "tinted-theming",
-        "repo": "tinted-claude-code",
-        "type": "github"
-      }
-    },
-    "tinted-shell": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1786843580,
-        "narHash": "sha256-sCX1USwHdstEYBt/iD2fdV10cHfUNYqdfaFSmvQ/960=",
-        "owner": "tinted-theming",
-        "repo": "tinted-shell",
-        "rev": "faa463871f5550a33e9d670f89a1c38e47116282",
-        "type": "github"
-      },
-      "original": {
-        "owner": "tinted-theming",
-        "repo": "tinted-shell",
-        "type": "github"
-      }
-    },
-    "tinted-vim": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1786326058,
-        "narHash": "sha256-ZEQ8D9NKoL+JKpTp9MAm3+js1wCmjNLgicmwUXqIusM=",
-        "owner": "tinted-theming",
-        "repo": "tinted-vim",
-        "rev": "66829e04041ceba72a9006d1c6c9d0c818e2b3dd",
-        "type": "github"
-      },
-      "original": {
-        "owner": "tinted-theming",
-        "repo": "tinted-vim",
-        "type": "github"
+        "nixpkgs": "nixpkgs"
       }
     }
   },

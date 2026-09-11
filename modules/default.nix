@@ -18,7 +18,8 @@
     ./files.nix
     ./firefox.nix
     ./packages.nix
-    ./theme
+    ./seed.nix
+    ./theme.nix
   ];
 
   # The command that installs these dotfiles, installed by them.

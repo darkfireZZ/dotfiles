@@ -1,0 +1,71 @@
+# What tinty themes, and what it themes them with.
+#
+# Deployed like any other dotfile, so that a machine without Nix is themed by
+# the same file as one with it. `tinty apply` renders each item's template for
+# the chosen scheme and then runs its hook, which is what puts the result where
+# the program reads it.
+#
+# Every hook makes its own directory first. Three of these paths exist only
+# once a theme has been written into them, and tinty has no opinion about
+# that: its own `write-to-file` creates the file but not the directory, runs
+# before hooks rather than after, and turns one missing directory into a failed
+# apply for every item. A `mkdir -p` per item costs a few words and cannot fail
+# that way.
+#
+# An item whose `path` is not there has the same effect — tinty refuses every
+# item, not just that one — so nothing optional can be listed here. A program
+# that only some machines have has to wait until a layer can carry items of its
+# own. mango is the one waiting.
+#
+# `default-scheme` is what a machine wears before anyone has chosen anything.
+# `tinty apply` and `tinty generate-scheme` decide from then on, and tinty
+# remembers the choice, so this is a starting point and not a setting. It stays
+# above the items: a bare key after an `[[items]]` header would belong to that
+# item instead of to the configuration.
+default-scheme = "base16-tomorrow-night-eighties"
+
+# Sourcing it as well as copying it colors the terminal the apply was typed in.
+# Every other terminal picks it up when its next shell starts, which is what
+# home/.bashrc does with the copy.
+[[items]]
+name = "tinted-shell"
+path = "https://github.com/tinted-theming/tinted-shell"
+themes-dir = "scripts"
+hook = 'mkdir -p ~/.config/tinted-theming && cp -f "$TINTY_THEME_FILE_PATH" ~/.config/tinted-theming/terminal.sh && . ~/.config/tinted-theming/terminal.sh'
+
+[[items]]
+name = "tinted-vim"
+path = "https://github.com/tinted-theming/tinted-vim"
+themes-dir = "colors"
+hook = 'mkdir -p ~/.config/nvim/colors && cp -f "$TINTY_THEME_FILE_PATH" ~/.config/nvim/colors/theme.vim'
+
+# The executable flavor rather than the static one under `themes`: base16 has
+# no lighter twin of an accent for the spinner's shimmer and no muted green or
+# red for a diff to sit on, and this script does the arithmetic that invents
+# them. It needs node, which modules/packages.nix installs.
+[[items]]
+name = "tinted-claude-code"
+path = "https://github.com/tinted-theming/tinted-claude-code"
+themes-dir = "scripts"
+hook = 'mkdir -p ~/.claude/themes && node "$TINTY_THEME_FILE_PATH" > ~/.claude/themes/tinted.json'
+
+# Ours, because tinted-theming publishes no template for broot.
+[[items]]
+name = "broot"
+path = "~/.local/share/tinted-theming/items/broot"
+themes-dir = "themes"
+hook = 'mkdir -p ~/.config/broot && cp -f "$TINTY_THEME_FILE_PATH" ~/.config/broot/skin.hjson'
+
+# Ours, because tinted-theming publishes no template for zathura.
+[[items]]
+name = "zathura"
+path = "~/.local/share/tinted-theming/items/zathura"
+themes-dir = "themes"
+hook = 'mkdir -p ~/.config/zathura && cp -f "$TINTY_THEME_FILE_PATH" ~/.config/zathura/colors'
+
+# Ours, because tinted-theming publishes no template for Firefox's chrome.
+[[items]]
+name = "firefox"
+path = "~/.local/share/tinted-theming/items/firefox"
+themes-dir = "themes"
+hook = 'mkdir -p ~/.mozilla/firefox/default/chrome && cp -f "$TINTY_THEME_FILE_PATH" ~/.mozilla/firefox/default/chrome/userChrome.css'

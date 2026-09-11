@@ -18,34 +18,13 @@ let
     path = ../home;
     name = "dotfiles-home";
   };
-
-  # Every file below `dir`, as a path relative to `root`.
-  #
-  # Built up from `readDir`'s plain directory entry names rather than by
-  # subtracting a prefix from the absolute paths: a string sliced out of a
-  # store path keeps a reference to it, and `home.file` refuses such a string
-  # as a key. Anything that is not a directory is deployed as one entry,
-  # symbolic links included — a link is copied into the store verbatim and what
-  # reaches $HOME points at that copy, so a relative target resolves inside the
-  # store tree rather than inside $HOME.
-  targetsBelow =
-    dir: prefix:
-    lib.concatLists (
-      lib.mapAttrsToList (
-        name: type:
-        let
-          target = if prefix == "" then name else "${prefix}/${name}";
-        in
-        if type == "directory" then targetsBelow (dir + "/${name}") target else [ target ]
-      ) (builtins.readDir dir)
-    );
 in
 
 {
   # `source` is a path into the store, so what lands in `$HOME` is a read-only
   # symlink: editing a deployed dotfile in place fails loudly instead of
   # silently diverging from the repository that is supposed to define it.
-  home.file = lib.genAttrs (targetsBelow root "") (target: {
+  home.file = lib.genAttrs (import ./tree.nix lib root) (target: {
     source = root + "/${target}";
   });
 }

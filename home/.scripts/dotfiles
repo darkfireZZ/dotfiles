@@ -133,6 +133,21 @@ source_dirs() {
     done
 }
 
+# Every file under seed/, as a path relative to it.
+#
+# Missing is empty rather than an error: seed/ holds only workarounds, and a
+# checkout that has grown out of all of them should still install.
+seeds() {
+    if [ ! -d "${root}/seed" ]
+    then
+        return 0
+    fi
+    find "${root}/seed" ! -type d | sort | while IFS= read -r found
+    do
+        printf '%s\n' "${found#"${root}"/seed/}"
+    done
+}
+
 # The destination a relative path names.
 destination() {
     printf '%s\n' "${home_dir}${1:+/$1}"
@@ -334,6 +349,74 @@ install_one() {
     run ln -s "${src}" "${dst}"
 }
 
+# Copy the files $HOME needs before a program will start.
+#
+# Only where nothing is there already: every file under seed/ exists so that
+# something else can overwrite it, and a copy this made on an earlier run is
+# not to be put back over what did. They are copied and not linked for the
+# same reason - a link into the checkout is not writable in the way its writer
+# needs, and would carry an edit back into the repository if it were.
+#
+# modules/seed.nix is this same rule under Nix, so a change here belongs there.
+seed_all() {
+    while IFS= read -r rel
+    do
+        if [ -z "${rel}" ]
+        then
+            continue
+        fi
+        case ${rel} in
+            /* | .. | ../* | */../* | */..)
+                die "cannot seed ${rel}: that path leads out of \$HOME"
+                ;;
+        esac
+        dst=$(destination "${rel}")
+        if [ -e "${dst}" ] || [ -L "${dst}" ]
+        then
+            continue
+        fi
+        run mkdir -p "$(dirname "${dst}")"
+        run cp "${root}/seed/${rel}" "${dst}"
+        seeded=$((seeded + 1))
+        say "seed     ${rel}"
+    done << EOF
+$(seeds)
+EOF
+}
+
+# Build and apply the color scheme, where tinty is installed.
+#
+# modules/theme/default.nix does this at every home-manager activation; here it
+# is the tail of an install, and a change to one belongs in the other. Silent
+# and successful without tinty: an install that deployed nothing new should
+# print nothing, and a machine without colors is one of the ways these dotfiles
+# are allowed to degrade.
+apply_theme() {
+    if ! command -v tinty > /dev/null 2>&1
+    then
+        if [ "${linked}" -gt 0 ] || [ "${relinked}" -gt 0 ] || [ "${seeded}" -gt 0 ]
+        then
+            say "tinty is not installed: no colors until it is"
+        fi
+        return 0
+    fi
+
+    run tinty install || say "tinty install failed"
+
+    # tinty renders a template on demand only for a scheme it did not ship, so
+    # applying a stock scheme needs our own templates built and waiting.
+    for item in "${home_dir}"/.local/share/tinted-theming/items/*/
+    do
+        if [ ! -e "${item}templates/config.yaml" ]
+        then
+            continue
+        fi
+        run tinty build "${item}" > /dev/null || say "tinty build ${item} failed"
+    done
+
+    run tinty init || say "tinty init failed"
+}
+
 # Every symbolic link under $HOME, on this filesystem.
 #
 # Two directories are never entered. The backup, so that leaving it alone is a
@@ -406,6 +489,8 @@ $(targets)
 EOF
 
     prune_dead_links
+    seed_all
+    apply_theme
 
     # Not on a dry run and only if a backup was actually created.
     if [ "${backed_up}" -gt 0 ] && [ "${dry_run}" = no ]
@@ -512,6 +597,7 @@ fi
 
 linked=0
 relinked=0
+seeded=0
 backed_up=0
 pruned=0
 unchanged=0
@@ -530,6 +616,7 @@ esac
 summary=
 add_count "${linked}" 'linked'
 add_count "${relinked}" 'relinked'
+add_count "${seeded}" 'seeded'
 add_count "${backed_up}" 'backed up'
 add_count "${pruned}" 'pruned'
 add_count "${removed}" 'removed'

@@ -48,10 +48,10 @@ true of exactly one directory on exactly one machine.
 ## Give broot a syntax highlighting theme built from the scheme
 
 `home/.config/broot/conf.hjson` names `EightiesDark` by hand, which is the one
-colour in this repository not built from `modules/theme/scheme.yaml`. It fits
-only because base16 Eighties is Chris Kempson's port of his own Tomorrow Night
-Eighties, so the accent colours are the same ones; replace the scheme with
-anything else and there is no longer a right answer to give it.
+colour these dotfiles do not get from the applied scheme. It fits only because
+base16 Eighties is Chris Kempson's port of his own Tomorrow Night Eighties, so
+the accent colours are the same ones; `tinty apply` anything else and there is
+no longer a right answer to give it.
 
 The limit is broot's rather than syntect's. broot builds its themes with
 `ThemeSet::load_defaults()` and offers a closed enum of the seven that ships
@@ -65,13 +65,16 @@ preview mode from the content and never reaches `tty` unless asked by hand.
 
 ## Stop needing a placeholder broot skin
 
-`home/.config/broot/skin.hjson` holds nothing but an explanation of why it
+`seed/.config/broot/skin.hjson` holds nothing but an explanation of why it
 exists. `conf.hjson` imports that name, and broot 1.59.0 treats an import it
-cannot find as a broken configuration and refuses to start, so a copy of
-`home/` without the theme built would otherwise leave no file manager at all.
+cannot find as a broken configuration and refuses to start, so a machine where
+no scheme has been applied yet would otherwise have no file manager at all.
+
+`seed/` is a whole deployment mechanism — copy a file where nothing is there,
+in `modules/seed.nix` and again in `home/.scripts/dotfiles` — carried for that
+one file. It goes with it.
 
 An import is a path or a `{luma, file}` pair and there is no way to mark one
 optional. Check whether a later broot has one, and if not, propose it: either
 an `optional` field, or treating a missing import as a warning the way a
-missing include is treated elsewhere. The placeholder goes when it lands, and
-`modules/theme/broot.nix` stops needing `lib.mkForce` to overwrite it.
+missing include is treated elsewhere.

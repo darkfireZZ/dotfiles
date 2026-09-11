@@ -1,0 +1,3 @@
+broot:
+  filename: themes/{{ scheme-system }}-{{ scheme-slug }}.hjson
+  supported-systems: [base16, base24]

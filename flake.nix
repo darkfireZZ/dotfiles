@@ -8,23 +8,6 @@
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Sources rather than flakes: the templates that modules/theme builds the
-    # terminal's, neovim's and Claude Code's colors from.
-    tinted-claude-code = {
-      url = "github:tinted-theming/tinted-claude-code";
-      flake = false;
-    };
-
-    tinted-shell = {
-      url = "github:tinted-theming/tinted-shell";
-      flake = false;
-    };
-
-    tinted-vim = {
-      url = "github:tinted-theming/tinted-vim";
-      flake = false;
-    };
   };
 
   outputs =
@@ -32,9 +15,6 @@
       self,
       nixpkgs,
       home-manager,
-      tinted-claude-code,
-      tinted-shell,
-      tinted-vim,
       ...
     }:
     {
@@ -50,19 +30,7 @@
       # here, though; point nixpkgs at its own with
       #
       #   dotfiles.inputs.nixpkgs.follows = "nixpkgs";
-      #
-      # A module rather than the bare directory, because the sources under
-      # `inputs` that no nixpkgs provides have to reach the modules somehow.
-      # Handing them over here rather than asking the importer for them is what
-      # keeps importing this a matter of naming it and nothing else.
-      homeModules.default =
-        { ... }:
-        {
-          imports = [ ./modules ];
-          _module.args = {
-            inherit tinted-claude-code tinted-shell tinted-vim;
-          };
-        };
+      homeModules.default = ./modules;
 
       # Builds a whole configuration for one account, for machines where
       # nothing else runs home-manager.
@@ -99,14 +67,15 @@
         let
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
 
-          # home/ and test/ are taken separately rather than through the
-          # flake's whole source, so that editing the README does not rerun
-          # the suite.
+          # home/, seed/ and test/ are taken separately rather than through
+          # the flake's whole source, so that editing the README does not
+          # rerun the suite.
           suite =
             name: shell: tools:
             pkgs.runCommand "dotfiles-test-${name}" { } ''
               mkdir checkout
               cp -R ${./home} checkout/home
+              cp -R ${./seed} checkout/seed
               cp -R ${./test} checkout/test
               chmod -R u+w checkout
 

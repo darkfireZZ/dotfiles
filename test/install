@@ -171,6 +171,45 @@ case_idempotent() {
     check_not 'a second run backs nothing up' exists "${fake}/.dotfiles-backup"
 }
 
+# Every file under seed/, relative to it.
+seeds() {
+    find "${root}/seed" ! -type d | sort | while IFS= read -r found
+    do
+        printf '%s\n' "${found#"${root}"/seed/}"
+    done
+}
+
+case_seeds_what_is_absent() {
+    echo 'seeding'
+    setup
+    dotfiles install > /dev/null
+
+    missing=0
+    linked=0
+    while IFS= read -r rel
+    do
+        if [ ! -f "${fake}/${rel}" ]
+        then
+            missing=$((missing + 1))
+        elif [ -L "${fake}/${rel}" ]
+        then
+            linked=$((linked + 1))
+        fi
+    done << EOF
+$(seeds)
+EOF
+    check 'every file under seed/ is present' [ "${missing}" -eq 0 ]
+    check 'seeded files are copies, not links' [ "${linked}" -eq 0 ]
+
+    # What a seeded file is for: something else overwrites it, and a later
+    # install has to leave that alone.
+    one=$(seeds | head -n 1)
+    printf 'written by something else\n' > "${fake}/${one}"
+    dotfiles install > /dev/null
+    check 'an install does not overwrite what replaced a seed' \
+        [ "$(cat "${fake}/${one}")" = 'written by something else' ]
+}
+
 case_displaces_a_real_file() {
     echo 'a real file in the way'
     setup
@@ -417,6 +456,7 @@ case_refusals() {
 
 case_fresh_install
 case_idempotent
+case_seeds_what_is_absent
 case_displaces_a_real_file
 case_displaces_a_foreign_link
 case_prunes_dead_links

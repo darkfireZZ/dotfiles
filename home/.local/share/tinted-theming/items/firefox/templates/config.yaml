@@ -1,0 +1,3 @@
+userChrome:
+  filename: themes/{{ scheme-system }}-{{ scheme-slug }}.css
+  supported-systems: [base16, base24]
