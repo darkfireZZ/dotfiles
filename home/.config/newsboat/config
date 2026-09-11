@@ -14,6 +14,12 @@ cleanup-on-quit no
 # prints to a status line that the next feed overwrites within the same reload.
 error-log "~/.local/share/newsboat/error.log"
 
+# METR publishes each translated post as its own item, so a post that got
+# translated arrives once per language on top of the English one. The
+# translations are told apart by the language segment their link carries, which
+# the English posts do not have.
+ignore-article "https://metr.org/feed.xml" "link =~ \"metr.org/(es|zh-Hans)/\""
+
 # more vim-like keybindings
 bind j everywhere down
 bind k everywhere up

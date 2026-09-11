@@ -1,0 +1,151 @@
+#!/bin/sh
+
+# The Redwood Research blog as an RSS feed, the same way ./anthropic-news works:
+# newsboat fetches the page and hands it here on standard input, and `tr` gives
+# every tag a line of its own.
+#
+# Redwood does publish a feed, at https://blog.redwoodresearch.org/feed — their
+# Substack. It is not read here because the site's own index is a superset of
+# it: some posts never reach the Substack, and one that did carries a different
+# slug on each side, so the two cannot even be merged by URL. Scraping the index
+# is what gets every post exactly once.
+#
+# Every post is on this one page, oldest included, so there is no pagination to
+# follow. That also means the feed is only ever as long as the page is.
+#
+# A card is an anchor to /blog/<slug> wrapping an <article> that holds an <h3>
+# with the name, a <p> with the summary, and finally the author and the date.
+# The last two are both bare spans, so the date is found by its shape instead;
+# the author is not read. Matching goes by tag rather than by class because the
+# classes are Tailwind utilities, which change with the styling rather than with
+# the structure.
+#
+# Two things are done more carefully than in the sibling scripts, because this
+# page is a whole archive rather than a handful of recent posts, and a mistake
+# would be buried somewhere in a hundred-odd items instead of visible at the
+# top. A card is delimited by its <article> rather than running until the next
+# card starts, so that the page footer cannot supply a field the last card
+# lacks; and text is gathered until its element closes, so that markup nested in
+# a heading neither truncates a name nor loses the post entirely.
+
+tr '<' '\n' | awk '
+# See ./vis-events for why decoding comes before escaping. This page writes its
+# apostrophes as `&#x27;`, so the hex spelling is decoded alongside the decimal
+# one the sibling scripts meet.
+function escape(s) {
+    gsub(/&nbsp;/, " ", s)
+    gsub(/&quot;/, "\"", s)
+    gsub(/&#39;|&#x27;|&apos;/, "'"'"'", s)
+    gsub(/&lt;/, "<", s)
+    gsub(/&gt;/, ">", s)
+    gsub(/&amp;/, "\\&", s)
+
+    gsub(/&/, "\\&amp;", s)
+    gsub(/</, "\\&lt;", s)
+    gsub(/>/, "\\&gt;", s)
+    return s
+}
+
+# "April 20, 2026" as RFC 822, which abbreviates the month to three letters
+# where the page writes it out. A weekday is optional there, so none is
+# computed. An unknown month yields no date rather than a wrong one.
+function rfc822(s,   parts, month) {
+    month = substr(s, 1, 3)
+    if (index("JanFebMarAprMayJunJulAugSepOctNovDec", month) == 0) return ""
+    split(s, parts, /[ ,]+/)
+    return sprintf("%02d %s %s 00:00:00 +0000", parts[2], month, parts[3])
+}
+
+# The text of an element, given the line that opens it.
+function text(line) {
+    sub(/^[^>]*>/, "", line)
+    return line
+}
+
+function item(   link, stamp) {
+    if (path == "" || title == "") return
+    items++
+    # Escaped like any other text: a link is as able to carry an ampersand as a
+    # title is, and one unescaped would cost not an item but the whole feed.
+    link = escape("https://www.redwoodresearch.org" path)
+    body = body "<item>" "\n"
+    body = body "<title>" escape(title) "</title>" "\n"
+    body = body "<link>" link "</link>" "\n"
+    body = body "<guid>" link "</guid>" "\n"
+    if (summary != "") body = body "<description>" escape(summary) "</description>" "\n"
+    if (date != "") {
+        stamp = rfc822(date)
+        if (stamp != "") body = body "<pubDate>" stamp "</pubDate>" "\n"
+    }
+    body = body "</item>" "\n"
+}
+
+/^a / && match($0, /href="\/blog\/[^"]+"/) {
+    path = substr($0, RSTART + 6, RLENGTH - 7)
+    title = ""
+    summary = ""
+    date = ""
+    collecting = ""
+    next
+}
+
+# The card is over, so what follows belongs to no card until the next anchor.
+path != "" && /^\/article[ >]/ {
+    cards++
+    item()
+    path = ""
+    collecting = ""
+    next
+}
+
+# An element being read closes. Anything else nested inside it is text, which
+# is why the accumulating rule below sits under this one rather than above it.
+collecting != "" && $0 ~ "^/" collecting "[ >]" {
+    if (collecting == "h3")
+        title = buf
+    else
+        summary = buf
+    collecting = ""
+    next
+}
+
+collecting != "" {
+    buf = buf text($0)
+    next
+}
+
+path != "" && title == "" && /^h3[ >]/ {
+    collecting = "h3"
+    buf = text($0)
+    next
+}
+
+title != "" && summary == "" && /^p[ >]/ {
+    collecting = "p"
+    buf = text($0)
+    next
+}
+
+path != "" && date == "" && /^span[^>]*>[A-Z][a-z]+ [0-9]+, [0-9][0-9][0-9][0-9]$/ {
+    date = text($0)
+    next
+}
+
+END {
+    # Nothing matched, or some card went unread: either nothing arrived, or what
+    # did is not a page this script knows how to read. Print nothing and fail,
+    # so that newsboat reports it rather than storing a feed that is quietly
+    # short of what the page listed. Every card on this page is a post, so a
+    # card that yields no item means the layout has moved, not that Redwood
+    # published something unusual.
+    if (items == 0 || items != cards) exit 1
+
+    print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+    print "<rss version=\"2.0\"><channel>"
+    print "<title>Redwood Research</title>"
+    print "<link>https://www.redwoodresearch.org/blog</link>"
+    print "<description>Redwood Research on catastrophic AI risks and how to mitigate them.</description>"
+    printf "%s", body
+    print "</channel></rss>"
+}
+'

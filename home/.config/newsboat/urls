@@ -17,7 +17,9 @@ https://karpathy.bearblog.dev/feed/?type=rss "writing" "~Andrej Karpathy"
 https://steipete.me/rss.xml "writing" "~Peter Steinberger"
 https://forum.effectivealtruism.org/feed.xml?view=frontpage-rss&karmaThreshold=200 "writing" "~EA Forum"
 https://www.lesswrong.com/feed.xml?view=frontpage-rss&karmaThreshold=200 "writing" "~LessWrong"
+https://metr.org/feed.xml "writing" "~METR"
 filter:~/.config/newsboat/filters/anthropic-engineering:https://www.anthropic.com/engineering "writing" "~Anthropic Engineering"
+filter:~/.config/newsboat/filters/redwood-blog:https://www.redwoodresearch.org/blog "writing" "~Redwood Research"
 
 # YouTube
 https://www.youtube.com/feeds/videos.xml?channel_id=UCXUPKJO5MZQN11PqgIvyuvQ "youtube" "~Andrej Karpathy"
