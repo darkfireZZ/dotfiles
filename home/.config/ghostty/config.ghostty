@@ -6,4 +6,8 @@ notify-on-command-finish-action = no-bell,notify
 
 font-size = 16
 
+# Under a tiling compositor the window is resized by the layout, not by hand, so
+# the popup reporting the new cell grid is noise on every rearrangement.
+resize-overlay = never
+
 window-decoration = none
