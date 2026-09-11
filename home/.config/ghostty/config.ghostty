@@ -6,6 +6,10 @@ notify-on-command-finish-action = no-bell,notify
 
 font-size = 16
 
+# The default face, JetBrains Mono, fuses -> and friends into single glyphs. I
+# want to see the characters I typed, so turn the ligature features off.
+font-feature = -calt, -liga, -dlig
+
 # Under a tiling compositor the window is resized by the layout, not by hand, so
 # the popup reporting the new cell grid is noise on every rearrangement.
 resize-overlay = never
