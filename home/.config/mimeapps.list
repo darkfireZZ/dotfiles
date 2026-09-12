@@ -21,6 +21,7 @@ text/rust=nvim.desktop
 text/vcard=nvim.desktop
 text/x-install=nvim.desktop
 text/x-nix=nvim.desktop
+text/x-shellscript=nvim.desktop
 
 # Documents
 application/epub+zip=org.pwmt.zathura.desktop
