@@ -30,6 +30,7 @@ Usage: dotfiles <command> [options]
 Commands:
   install        Link every file under home/ into \$HOME
   uninstall      Remove those links again
+  theme          Build and apply the color scheme
   help           Show this message
 
 Options:
@@ -385,26 +386,22 @@ EOF
 }
 
 # Build and apply the color scheme, where tinty is installed.
-#
-# modules/theme/default.nix does this at every home-manager activation; here it
-# is the tail of an install, and a change to one belongs in the other. Silent
-# and successful without tinty: an install that deployed nothing new should
-# print nothing, and a machine without colors is one of the ways these dotfiles
-# are allowed to degrade.
 apply_theme() {
     if ! command -v tinty > /dev/null 2>&1
     then
-        if [ "${linked}" -gt 0 ] || [ "${relinked}" -gt 0 ] || [ "${seeded}" -gt 0 ]
-        then
-            say "tinty is not installed: no colors until it is"
-        fi
-        return 0
+        say "tinty is not installed: no colors until it is"
+        return 1
     fi
 
+    # Clones the template repositories that are missing and leaves the rest
+    # alone.
     run tinty install || say "tinty install failed"
 
     # tinty renders a template on demand only for a scheme it did not ship, so
-    # applying a stock scheme needs our own templates built and waiting.
+    # our own items have to hold a rendering of every scheme before any of them
+    # can be applied. Every run renders them all again rather than working out
+    # whether anything has changed: the templates are few and the schemes are
+    # small, and a cache that can be wrong costs more than the rendering does.
     for item in "${home_dir}"/.local/share/tinted-theming/items/*/
     do
         if [ ! -e "${item}templates/config.yaml" ]
@@ -414,7 +411,22 @@ apply_theme() {
         run tinty build "${item}" > /dev/null || say "tinty build ${item} failed"
     done
 
+    # Reapplies the scheme last chosen, or `default-scheme` where none ever
+    # was. This is what writes every file the items name.
     run tinty init || say "tinty init failed"
+
+    # Which scheme that was. A dry run has to describe it instead of asking,
+    # since even `tinty current` creates the directories it reads from.
+    if [ "${dry_run}" = yes ]
+    then
+        say "theme    the scheme in use would be applied again"
+        return 0
+    fi
+    scheme=$(tinty current 2> /dev/null || true)
+    if [ -n "${scheme}" ]
+    then
+        say "theme    ${scheme}"
+    fi
 }
 
 # Every symbolic link under $HOME, on this filesystem.
@@ -490,7 +502,13 @@ EOF
 
     prune_dead_links
     seed_all
-    apply_theme
+    # Only what was deployed needs coloring, and a failure to color it is not
+    # a failed install: a machine without colors is one of the ways these
+    # dotfiles are allowed to degrade.
+    if [ "${linked}" -gt 0 ] || [ "${relinked}" -gt 0 ] || [ "${seeded}" -gt 0 ]
+    then
+        apply_theme || true
+    fi
 
     # Not on a dry run and only if a backup was actually created.
     if [ "${backed_up}" -gt 0 ] && [ "${dry_run}" = no ]
@@ -558,7 +576,7 @@ without_nix=no
 while [ "$#" -gt 0 ]
 do
     case $1 in
-        install | uninstall | help) action=$1 ;;
+        install | uninstall | theme | help) action=$1 ;;
         -h | --help) action=help ;;
         --without-nix) without_nix=yes ;;
         --dry-run) dry_run=yes ;;
@@ -584,6 +602,15 @@ then
     die "HOME is not a directory: ${HOME:-unset}"
 fi
 home_dir=$(physical "${HOME}")
+
+# Before `resolve_root`, because theming deploys nothing and so needs no
+# checkout to deploy from -- and modules/theme.nix reaches this through a copy
+# in the store, where there is no checkout to be found.
+if [ "${action}" = theme ]
+then
+    apply_theme
+    exit 0
+fi
 
 resolve_root
 

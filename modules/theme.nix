@@ -5,52 +5,30 @@
 {
   home.packages = [ pkgs.tinty ];
 
-  # Make the colors appear at every activation.
+  # `dotfiles theme` is what an install ends with where there is no Nix, so
+  # running it here leaves one implementation of what theming a machine means.
   #
-  # `home/.scripts/dotfiles` does the same three things where there is no Nix,
-  # so a change to one belongs in the other.
+  # Out of the store rather than out of `$HOME`: the deployed copy is there by
+  # the time this runs, but depending on it would make an activation that
+  # writes the files also the activation that reads one of them back.
   home.activation.theme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    # The profile is not necessarily linked yet, so name what this needs.
+    # The profile is not necessarily linked yet, and what an activation happens
+    # to have on its PATH is not this step's to rely on, so name everything the
+    # script and the hooks it ends up running reach for.
     export PATH="${
       lib.makeBinPath [
         pkgs.tinty
-        pkgs.git
-        pkgs.nodejs
+        pkgs.git # tinty clones the template repositories
+        pkgs.nodejs # required by the tinted-claude-code hook
+        pkgs.bash # tinty runs every hook through `sh -c`
+        pkgs.coreutils
+        pkgs.findutils
       ]
     }''${PATH:+:$PATH}"
 
-    # Clones the template repositories that are missing and leaves the rest
-    # alone, so only a machine that has never had a theme needs the network. A
-    # failure is reported and not fatal: an offline switch is not a failed one.
-    $DRY_RUN_CMD tinty install || echo "theme: tinty install failed" >&2
-
-    # Render our own templates. tinty renders a template on demand only for a
-    # scheme it did not ship.
-    #
-    # The stamp records what they were built from, which under Nix
-    # is a store path and so changes exactly when a template does. It is
-    # written through the same command as the build, so that a dry run leaves
-    # it alone rather than filling it with an echoed command line.
-    for item in "$HOME"/.local/share/tinted-theming/items/*/
-    do
-        if [ ! -e "$item/templates/config.yaml" ]
-        then
-            continue
-        fi
-        source=$(readlink -f "$item/templates/config.yaml")
-        if [ "$(cat "$item/.built-from" 2> /dev/null || true)" = "$source" ]
-        then
-            continue
-        fi
-        if $DRY_RUN_CMD tinty build "$item"
-        then
-            $DRY_RUN_CMD sh -c 'printf "%s\n" "$1" > "$2"' _ \
-                "$source" "$item/.built-from"
-        fi
-    done
-
-    # Reapplies the scheme last chosen, or `default-scheme` where none ever
-    # was. This is what writes every file the items name.
-    $DRY_RUN_CMD tinty init || echo "theme: tinty init failed" >&2
+    # The script has a dry run of its own, which reports what it would build
+    # and apply. `$DRY_RUN_CMD` would only echo this line back.
+    ${../home/.scripts/dotfiles} theme ''${DRY_RUN:+--dry-run} \
+        || echo "theme: failed with $?; the colors may be stale" >&2
   '';
 }
