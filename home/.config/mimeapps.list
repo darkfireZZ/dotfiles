@@ -19,6 +19,7 @@ text/html=nvim.desktop
 text/javascript=nvim.desktop
 text/markdown=nvim.desktop
 text/rust=nvim.desktop
+text/tab-separated-values=nvim.desktop
 text/vcard=nvim.desktop
 text/x-install=nvim.desktop
 text/x-nix=nvim.desktop
