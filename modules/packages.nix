@@ -12,6 +12,7 @@
 
 {
   home.packages = with pkgs; [
+    anki
     bash-completion
     bat
     broot
@@ -24,6 +25,7 @@
     feh
     ffmpeg-headless
     gh
+    ghostty
     git
     htop
     jq
@@ -41,6 +43,7 @@
     rclone
     restic
     ripgrep
+    rsync
     shellcheck
     signal-desktop
     tokei
@@ -48,6 +51,7 @@
     typst
     unzip
     vim
+    vlc
     wget
     whois
     xdg-utils
