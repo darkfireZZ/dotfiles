@@ -14,6 +14,8 @@ application/schema+json=nvim.desktop
 application/toml=nvim.desktop
 application/yaml=nvim.desktop
 application/x-shellscript=nvim.desktop
+# email files
+message/rfc822=nvim.desktop
 text/csv=nvim.desktop
 text/html=nvim.desktop
 text/javascript=nvim.desktop
