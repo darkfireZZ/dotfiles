@@ -40,6 +40,7 @@
     openconnect # used by .scripts/ethvpn
     pandoc
     (pass.withExtensions (exts: [ exts.pass-otp ]))
+    poppler-utils
     rclone
     restic
     ripgrep
