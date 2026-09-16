@@ -13,6 +13,7 @@ request you are answering.
 ## Where To Find Things
 
 - Read `~/context/home.md` to learn how Nicola's home directory is organized.
+- Read `~/context/calendar.md` to access Nicola's calendar.
 - Read `~/context/person.md` for personal information about Nicola (e.g. his
   background, interests, or contact details).
 - Read `~/context/README.md` to learn more about `~/context/`.
