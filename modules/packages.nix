@@ -41,6 +41,7 @@
     pandoc
     (pass.withExtensions (exts: [ exts.pass-otp ]))
     poppler-utils
+    python3
     rclone
     restic
     ripgrep
