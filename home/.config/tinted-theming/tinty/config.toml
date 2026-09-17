@@ -5,18 +5,6 @@
 # the chosen scheme and then runs its hook, which is what puts the result where
 # the program reads it.
 #
-# Every hook makes its own directory first. Three of these paths exist only
-# once a theme has been written into them, and tinty has no opinion about
-# that: its own `write-to-file` creates the file but not the directory, runs
-# before hooks rather than after, and turns one missing directory into a failed
-# apply for every item. A `mkdir -p` per item costs a few words and cannot fail
-# that way.
-#
-# An item whose `path` is not there has the same effect — tinty refuses every
-# item, not just that one — so nothing optional can be listed here. A program
-# that only some machines have has to wait until a layer can carry items of its
-# own. mango is the one waiting.
-#
 # `default-scheme` is what a machine wears before anyone has chosen anything.
 # `tinty apply` and `tinty generate-scheme` decide from then on, and tinty
 # remembers the choice, so this is a starting point and not a setting. It stays
@@ -69,3 +57,11 @@ name = "firefox"
 path = "~/.local/share/tinted-theming/items/firefox"
 themes-dir = "themes"
 hook = 'mkdir -p ~/.mozilla/firefox/default/chrome && cp -f "$TINTY_THEME_FILE_PATH" ~/.mozilla/firefox/default/chrome/userChrome.css'
+
+# Reload the mango config after deploying the colors. Tolerates failing because
+# this also runs on machines that don't have mango and hence neither have mmsg.
+[[items]]
+name = "mango"
+path = "~/.local/share/tinted-theming/items/mango"
+themes-dir = "themes"
+hook = 'mkdir -p ~/.config/mango && cp -f "$TINTY_THEME_FILE_PATH" ~/.config/mango/colors.conf && { mmsg dispatch reload_config >/dev/null 2>&1 || true; }'
