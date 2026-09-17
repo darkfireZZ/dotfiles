@@ -32,6 +32,7 @@
     jq
     less
     libarchive # bsdtar, used for broot's archive previews
+    libnotify # notify-send
     libreoffice
     man-pages
     mupdf
