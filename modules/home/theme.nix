@@ -28,7 +28,7 @@
 
     # The script has a dry run of its own, which reports what it would build
     # and apply. `$DRY_RUN_CMD` would only echo this line back.
-    ${../home/.scripts/dotfiles} theme ''${DRY_RUN:+--dry-run} \
+    ${../../home/.scripts/dotfiles} theme ''${DRY_RUN:+--dry-run} \
         || echo "theme: failed with $?; the colors may be stale" >&2
   '';
 }

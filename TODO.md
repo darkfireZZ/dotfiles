@@ -71,7 +71,7 @@ cannot find as a broken configuration and refuses to start, so a machine where
 no scheme has been applied yet would otherwise have no file manager at all.
 
 `seed/` is a whole deployment mechanism — copy a file where nothing is there,
-in `modules/seed.nix` and again in `home/.scripts/dotfiles` — carried for that
+in `modules/home/seed.nix` and again in `home/.scripts/dotfiles` — carried for that
 one file. It goes with it.
 
 An import is a path or a `{luma, file}` pair and there is no way to mark one

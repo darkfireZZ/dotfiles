@@ -30,7 +30,7 @@
       # here, though; point nixpkgs at its own with
       #
       #   dotfiles.inputs.nixpkgs.follows = "nixpkgs";
-      homeModules.default = ./modules;
+      homeModules.default = ./modules/home;
 
       # Builds a whole configuration for one account, for machines where
       # nothing else runs home-manager.

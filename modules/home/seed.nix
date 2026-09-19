@@ -16,7 +16,7 @@
 
 let
   root = builtins.path {
-    path = ../seed;
+    path = ../../seed;
     name = "dotfiles-seed";
   };
 

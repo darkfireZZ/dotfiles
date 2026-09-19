@@ -15,7 +15,7 @@ let
   # source, so that the store path each file is linked from depends on `home/`
   # alone. Editing this comment would otherwise relink every file in `$HOME`.
   root = builtins.path {
-    path = ../home;
+    path = ../../home;
     name = "dotfiles-home";
   };
 in

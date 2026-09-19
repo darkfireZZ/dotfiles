@@ -9,7 +9,7 @@
 #
 # Nothing records what was deployed, because the checkout already does: a link
 # into it is ours and a link anywhere else is not, which is all `uninstall`
-# needs to know. modules/files.nix is this same rule under Nix, with a store
+# needs to know. modules/home/files.nix is this same rule under Nix, with a store
 # path in place of the checkout.
 #
 # Nothing is ever deleted. Whatever is already at a path this deploys to is
@@ -115,7 +115,7 @@ resolve_root() {
 # Every file under home/, as a path relative to it.
 #
 # Anything that is not a directory is one entry, symbolic links included, which
-# is the rule modules/files.nix follows as well. Sorted so that two runs report
+# is the rule modules/home/files.nix follows as well. Sorted so that two runs report
 # in the same order.
 targets() {
     find "${root}/home" ! -type d | sort | while IFS= read -r found
@@ -358,7 +358,7 @@ install_one() {
 # same reason - a link into the checkout is not writable in the way its writer
 # needs, and would carry an edit back into the repository if it were.
 #
-# modules/seed.nix is this same rule under Nix, so a change here belongs there.
+# modules/home/seed.nix is this same rule under Nix, so a change here belongs there.
 seed_all() {
     while IFS= read -r rel
     do
@@ -604,7 +604,7 @@ fi
 home_dir=$(physical "${HOME}")
 
 # Before `resolve_root`, because theming deploys nothing and so needs no
-# checkout to deploy from -- and modules/theme.nix reaches this through a copy
+# checkout to deploy from -- and modules/home/theme.nix reaches this through a copy
 # in the store, where there is no checkout to be found.
 if [ "${action}" = theme ]
 then
