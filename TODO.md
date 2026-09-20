@@ -2,6 +2,31 @@
 
 Work worth doing that no current change covers. Delete an item once it is done.
 
+## Document the layer split
+
+Nothing in this repository says what the three layers are. `home/` needs
+nothing, `modules/home/` needs Nix, `modules/system/` needs NixOS and root, and
+the rule for placing anything is the lowest layer that can carry it — but that
+is written down only in `~/charge/README.md`, which is outside this repository
+and describes it from the outside. The README here stops at the goal, and each
+module header explains its own file without ever naming the scheme the file
+sits in.
+
+What has to be said is what the axis is. It is ownership rather than privilege:
+a layer answers what else on the machine is already in charge of the desktop,
+and needing root falls out of that rather than defining it. gnupg is the worked
+example in one direction — it ran as a system service, it belongs to the
+account, so it moved — and the compositor is the other, because a machine whose
+desktop something else owns must not have a second one installed under it.
+
+Then read what is already written against it. Inside this repository the prose
+still holds: `modules/home/files.nix`, `modules/home/seed.nix` and
+`home/.scripts/dotfiles` describe one rule from both sides and agree.
+`~/charge/README.md`'s *The split* section was brought back into line on
+2026-09-20 and is accurate today, but it is another directory's file describing
+this one, and it went stale once already. It is what this item replaces, not a
+second place to keep current.
+
 ## Install with one command where there is Nix
 
 The flake offers `homeModules.default` and `lib.mkHome`, and neither is
