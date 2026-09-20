@@ -6,5 +6,6 @@
     ./bluetooth.nix
     ./desktop.nix
     ./keyboard.nix
+    ./locale.nix
   ];
 }
