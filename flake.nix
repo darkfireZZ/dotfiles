@@ -18,19 +18,12 @@
       ...
     }:
     {
-      # The dotfiles themselves — packages and files, and nothing about who or
-      # where. Import this where something else already runs home-manager: a
-      # NixOS machine instantiates it per user, so it knows the account and the
-      # package set and can only be given content to add. `lib.mkHome` below is
-      # this same content wrapped in a whole configuration, for machines where
-      # nothing else runs home-manager at all.
-      #
-      # `pkgs` comes from the importer, so packages resolve against the nixpkgs
-      # it already trusts. Its lock file still gains nodes for what is pinned
-      # here, though; point nixpkgs at its own with
-      #
-      #   dotfiles.inputs.nixpkgs.follows = "nixpkgs";
+      # The dotfiles themselves: application configs and packages.
       homeModules.default = ./modules/home;
+
+      # A complete desktop configuration running the mango tiling window
+      # manager.
+      nixosModules.default = ./modules/system;
 
       # Builds a whole configuration for one account, for machines where
       # nothing else runs home-manager.
