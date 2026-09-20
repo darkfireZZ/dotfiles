@@ -15,3 +15,9 @@ font-feature = -calt, -liga, -dlig
 resize-overlay = never
 
 window-decoration = none
+
+# Send mouse-selected text to the CLIPBOARD selection as well as PRIMARY.
+# Ghostty's default copies to PRIMARY alone, so text selected here could be
+# pasted back only with middle click, never with Ctrl+V into a browser or some
+# other GUI application.
+copy-on-select = clipboard
