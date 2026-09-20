@@ -28,6 +28,7 @@
     gh
     ghostty
     git
+    gnupg
     htop
     jq
     less

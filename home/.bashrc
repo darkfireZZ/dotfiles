@@ -16,6 +16,10 @@ then
         . ~/.config/tinted-theming/terminal.sh
     fi
 
+    # Required by `gpg-agent`. See `man gpg-agent` for more information.
+    GPG_TTY=$(tty)
+    export GPG_TTY
+
     # Programmable completion. This is the engine, not the completions: it
     # registers a loader that finds a command's completion script under
     # bash-completion/completions in each XDG_DATA_DIRS entry the first time

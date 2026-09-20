@@ -5,6 +5,7 @@
     ./cursor.nix
     ./files.nix
     ./firefox.nix
+    ./gnupg.nix
     ./packages.nix
     ./seed.nix
     ./theme.nix
