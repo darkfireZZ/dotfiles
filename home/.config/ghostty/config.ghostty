@@ -21,3 +21,12 @@ window-decoration = none
 # pasted back only with middle click, never with Ctrl+V into a browser or some
 # other GUI application.
 copy-on-select = clipboard
+
+# A new window otherwise opens in the working directory of whichever window was
+# focused last, so a terminal spawned from the compositor lands in whatever
+# project happened to be in view. Start new windows at home instead.
+#
+# Tabs and splits keep inheriting. Those are opened from inside a window by
+# someone who is working there and wants a second view of the same place.
+window-inherit-working-directory = false
+working-directory = home
