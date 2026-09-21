@@ -2,7 +2,6 @@
 
 {
   imports = [
-    ./cursor.nix
     ./files.nix
     ./firefox.nix
     ./gnupg.nix
