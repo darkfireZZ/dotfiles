@@ -47,9 +47,12 @@ in
 
   security.pam.services.waylock = { };
 
-  # programs used in `mango/config.conf`
   environment.systemPackages = with pkgs; [
+    # programs used in `mango/config.conf`
     waylock
     brightnessctl
+
+    # wl-copy and wl-paste. Required by `pass -c`.
+    wl-clipboard
   ];
 }
