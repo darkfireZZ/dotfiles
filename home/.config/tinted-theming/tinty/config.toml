@@ -65,3 +65,13 @@ name = "mango"
 path = "~/.local/share/tinted-theming/items/mango"
 themes-dir = "themes"
 hook = 'mkdir -p ~/.config/mango && cp -f "$TINTY_THEME_FILE_PATH" ~/.config/mango/colors.conf && { mmsg dispatch reload_config >/dev/null 2>&1 || true; }'
+
+# Ours, because tinted-theming publishes no template for fuzzel.
+#
+# Nothing has to be told about the new file: the launcher is started afresh
+# each time it is asked for, and reads it then.
+[[items]]
+name = "fuzzel"
+path = "~/.local/share/tinted-theming/items/fuzzel"
+themes-dir = "themes"
+hook = 'mkdir -p ~/.config/fuzzel && cp -f "$TINTY_THEME_FILE_PATH" ~/.config/fuzzel/colors.ini'

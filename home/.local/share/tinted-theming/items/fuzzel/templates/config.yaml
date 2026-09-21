@@ -1,0 +1,3 @@
+fuzzel:
+  filename: themes/{{ scheme-system }}-{{ scheme-slug }}.ini
+  supported-systems: [base16, base24]

@@ -51,6 +51,7 @@ in
     # programs used in `mango/config.conf`
     waylock
     brightnessctl
+    fuzzel
 
     # wl-copy and wl-paste. Required by `pass -c`.
     wl-clipboard

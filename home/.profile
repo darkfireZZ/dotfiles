@@ -93,6 +93,15 @@ then
     export BROWSER
 fi
 
+# How to open a program that has to run in a terminal. This is a convention
+# several programs happen to share. fuzzel for example runs `$TERMINAL -e` when
+# a desktop entry asks for a terminal.
+if command -v ghostty > /dev/null
+then
+    TERMINAL=ghostty
+    export TERMINAL
+fi
+
 # A login shell reads this file and not .bashrc, so without this an interactive
 # login - a tty, ssh, su - would have no aliases and no prompt. Guarded because
 # sh and dash read this file too and cannot parse what .bashrc contains.
