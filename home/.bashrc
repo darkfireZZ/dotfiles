@@ -93,6 +93,37 @@ then
         fi
     }
 
+    # launch - Start a program detached from a terminal and close the terminal
+    #
+    # Usage:
+    #   launch <program> [argument...]
+    #
+    # The program is put in a session of its own, so that the SIGHUP the
+    # kernel sends when the terminal goes away has nowhere to arrive.
+    launch() {
+        local program
+        if [ "$#" -eq 0 ]; then
+            echo "usage: launch <program> [argument...]" >&2
+            return 2
+        fi
+
+        # setsid reports the fork, not the exec. With -f it returns success
+        # the moment it has a child, before that child has looked for the
+        # program, so its status cannot stand in for "the program started" and
+        # a typo would close the terminal over nothing. Resolving the command
+        # here is what makes leaving conditional on having launched something.
+        program=$(command -v -- "$1")
+        if [ ! -x "$program" ]; then
+            echo "error: not an executable: $1" >&2
+            return 127
+        fi
+        shift
+
+        setsid -f "$program" "$@" < /dev/null > /dev/null 2>&1 || return
+
+        exit
+    }
+
     gen_prompt() {
         # \[ and \] tell bash that what they enclose takes up no space on
         # screen. Without them it counts the escapes as printed characters,
