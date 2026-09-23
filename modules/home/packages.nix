@@ -22,6 +22,7 @@
     codex
     curl
     direnv
+    dnsutils # dig, nslookup
     eza
     feh
     ffmpeg-headless
