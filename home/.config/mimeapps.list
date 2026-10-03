@@ -17,6 +17,7 @@ application/xml=nvim.desktop
 application/x-shellscript=nvim.desktop
 # email files
 message/rfc822=nvim.desktop
+text/calendar=nvim.desktop
 text/csv=nvim.desktop
 text/html=nvim.desktop
 text/javascript=nvim.desktop
