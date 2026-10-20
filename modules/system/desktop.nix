@@ -52,6 +52,8 @@ in
     waylock
     brightnessctl
     fuzzel
+    grim
+    slurp
 
     # wl-copy and wl-paste. Required by `pass -c`.
     wl-clipboard
