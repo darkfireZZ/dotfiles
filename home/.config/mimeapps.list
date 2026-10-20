@@ -27,6 +27,7 @@ text/tab-separated-values=nvim.desktop
 text/vcard=nvim.desktop
 text/x-bibtex=nvim.desktop
 text/x-install=nvim.desktop
+text/x-lua=nvim.desktop
 text/x-makefile=nvim.desktop
 text/x-nix=nvim.desktop
 text/x-python=nvim.desktop
