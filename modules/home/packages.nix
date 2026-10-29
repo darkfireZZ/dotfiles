@@ -13,7 +13,16 @@
 {
   home.packages = with pkgs; [
     acpi
-    (anki.withAddons [ ankiAddons.anki-connect ]) # lets agents read and add cards
+    (anki.withAddons [
+      ankiAddons.anki-connect # lets agents read and add cards
+      # Colors Anki with the tinty scheme. The same directory is deployed into
+      # `addons21` for an Anki without Nix; this one reads add-ons only from here.
+      (anki-utils.buildAnkiAddon {
+        pname = "tinted";
+        version = "1.0";
+        src = ../../home/.local/share/Anki2/addons21/tinted;
+      })
+    ])
     bash-completion
     bat
     broot

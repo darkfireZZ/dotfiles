@@ -75,3 +75,12 @@ name = "fuzzel"
 path = "~/.local/share/tinted-theming/items/fuzzel"
 themes-dir = "themes"
 hook = 'mkdir -p ~/.config/fuzzel && cp -f "$TINTY_THEME_FILE_PATH" ~/.config/fuzzel/colors.ini'
+
+# Ours, because tinted-theming publishes no template for Anki, and Anki has no
+# theme file to put one in. The tinted add-on under
+# home/.local/share/Anki2/addons21 reads this when Anki starts.
+[[items]]
+name = "anki"
+path = "~/.local/share/tinted-theming/items/anki"
+themes-dir = "themes"
+hook = 'mkdir -p ~/.config/tinted-theming && cp -f "$TINTY_THEME_FILE_PATH" ~/.config/tinted-theming/anki.json'

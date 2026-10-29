@@ -1,0 +1,3 @@
+anki:
+  filename: themes/{{ scheme-system }}-{{ scheme-slug }}.json
+  supported-systems: [base16, base24]
