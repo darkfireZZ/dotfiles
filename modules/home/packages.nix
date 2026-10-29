@@ -13,7 +13,7 @@
 {
   home.packages = with pkgs; [
     acpi
-    anki
+    (anki.withAddons [ ankiAddons.anki-connect ]) # lets agents read and add cards
     bash-completion
     bat
     broot
