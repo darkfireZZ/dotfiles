@@ -4,6 +4,7 @@
   imports = [
     ./files.nix
     ./firefox.nix
+    ./fonts.nix
     ./gnupg.nix
     ./packages.nix
     ./seed.nix
