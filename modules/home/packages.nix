@@ -29,6 +29,9 @@
     checkbashisms
     chromium
     claude-code # unfree: a consumer supplying its own pkgs must permit it
+    # unfree, and not in nixpkgs: a consumer supplying its own pkgs must permit
+    # it and apply the overlay of the flake's `claude-desktop` input
+    claude-desktop
     codex
     curl
     direnv

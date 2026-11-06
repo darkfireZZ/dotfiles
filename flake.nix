@@ -8,6 +8,13 @@
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Anthropic's official Linux beta of Claude Desktop, repackaged from their
+    # .deb, which nixpkgs does not carry. Applied as an overlay in `mkHome`.
+    claude-desktop = {
+      url = "github:poeck/claude-desktop-nix-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -15,6 +22,7 @@
       self,
       nixpkgs,
       home-manager,
+      claude-desktop,
       ...
     }:
     {
@@ -42,7 +50,13 @@
         home-manager.lib.homeManagerConfiguration {
           pkgs = import nixpkgs {
             inherit system;
-            config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "claude-code";
+            overlays = [ claude-desktop.overlays.default ];
+            config.allowUnfreePredicate =
+              pkg:
+              builtins.elem (nixpkgs.lib.getName pkg) [
+                "claude-code"
+                "claude-desktop"
+              ];
           };
           modules = [
             self.homeModules.default
