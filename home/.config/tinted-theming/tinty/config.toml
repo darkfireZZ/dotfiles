@@ -92,4 +92,4 @@ hook = 'mkdir -p ~/.config/tinted-theming && cp -f "$TINTY_THEME_FILE_PATH" ~/.c
 name = "color-scheme"
 path = "~/.local/share/tinted-theming/items/color-scheme"
 themes-dir = "themes"
-hook = '''dconf write /org/gnome/desktop/interface/color-scheme "'$(cat "$TINTY_THEME_FILE_PATH")'" >/dev/null 2>&1 || true'''
+hook = 'dconf load / < "$TINTY_THEME_FILE_PATH" >/dev/null 2>&1 || true'

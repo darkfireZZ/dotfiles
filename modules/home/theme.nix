@@ -20,6 +20,7 @@
         pkgs.tinty
         pkgs.git # tinty clones the template repositories
         pkgs.nodejs # required by the tinted-claude-code hook
+        pkgs.dconf # required by the color-scheme hook
         pkgs.bash # tinty runs every hook through `sh -c`
         pkgs.coreutils
         pkgs.findutils
