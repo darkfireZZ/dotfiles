@@ -84,3 +84,12 @@ name = "anki"
 path = "~/.local/share/tinted-theming/items/anki"
 themes-dir = "themes"
 hook = 'mkdir -p ~/.config/tinted-theming && cp -f "$TINTY_THEME_FILE_PATH" ~/.config/tinted-theming/anki.json'
+
+# Ours: tells GTK, and through xdg-desktop-portal every Electron app, whether
+# the scheme is light or dark. Those apps keep their own colors otherwise.
+# Tolerates failing because machines without dconf have nobody to tell.
+[[items]]
+name = "color-scheme"
+path = "~/.local/share/tinted-theming/items/color-scheme"
+themes-dir = "themes"
+hook = '''dconf write /org/gnome/desktop/interface/color-scheme "'$(cat "$TINTY_THEME_FILE_PATH")'" >/dev/null 2>&1 || true'''

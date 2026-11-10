@@ -1,0 +1,3 @@
+color-scheme:
+  filename: themes/{{ scheme-system }}-{{ scheme-slug }}.txt
+  supported-systems: [base16, base24]
