@@ -10,19 +10,34 @@
 # than inherit from whoever happens to be typing.
 { pkgs, ... }:
 
+let
+  ankiWithAddons = pkgs.anki.withAddons [
+    pkgs.ankiAddons.anki-connect # lets agents read and add cards
+    # Colors Anki with the tinty scheme. The same directory is deployed into
+    # `addons21` for an Anki without Nix; this one reads add-ons only from here.
+    (pkgs.anki-utils.buildAnkiAddon {
+      pname = "tinted";
+      version = "1.0";
+      src = ../../home/.local/share/Anki2/addons21/tinted;
+    })
+  ];
+in
 {
   home.packages = with pkgs; [
     acpi
-    (anki.withAddons [
-      ankiAddons.anki-connect # lets agents read and add cards
-      # Colors Anki with the tinty scheme. The same directory is deployed into
-      # `addons21` for an Anki without Nix; this one reads add-ons only from here.
-      (anki-utils.buildAnkiAddon {
-        pname = "tinted";
-        version = "1.0";
-        src = ../../home/.local/share/Anki2/addons21/tinted;
-      })
-    ])
+    # Anki 26.09.3+ ignores its "User interface size" preference
+    # (https://github.com/ankitects/anki/issues/5676), so the 125% set there is
+    # applied here instead. Drop once a release carries the fix (PR #5686).
+    (symlinkJoin {
+      name = "anki-${anki.version}";
+      paths = [ ankiWithAddons ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = ''
+        rm $out/bin/anki
+        makeWrapper ${ankiWithAddons}/bin/anki $out/bin/anki \
+          --set-default QT_SCALE_FACTOR 1.25
+      '';
+    })
     bash-completion
     bat
     broot
