@@ -23,39 +23,56 @@ let
 in
 
 {
-  hardware.graphics.enable = true;
+  options.dotfiles.desktop.autoLogin = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    example = "alice";
+    description = ''
+      Account to log into mango once at boot, skipping tuigreet. Only sensible
+      when a disk passphrase already gates the boot.
+    '';
+  };
 
-  programs.mango.enable = true;
+  config = {
+    hardware.graphics.enable = true;
 
-  # UWSM gives a small standalone compositor the graphical-session systemd
-  # lifecycle a desktop environment would otherwise establish.
-  programs.uwsm = {
-    enable = true;
-    waylandCompositors.mango = {
-      prettyName = "Mango";
-      comment = "Mango Wayland compositor managed by UWSM";
-      binPath = lib.getExe config.programs.mango.package;
+    programs.mango.enable = true;
+
+    # UWSM gives a small standalone compositor the graphical-session systemd
+    # lifecycle a desktop environment would otherwise establish.
+    programs.uwsm = {
+      enable = true;
+      waylandCompositors.mango = {
+        prettyName = "Mango";
+        comment = "Mango Wayland compositor managed by UWSM";
+        binPath = lib.getExe config.programs.mango.package;
+      };
     };
+
+    services.greetd = {
+      enable = true;
+      useTextGreeter = true;
+      settings.default_session.command = "${lib.getExe pkgs.tuigreet} --time --battery --remember --remember-user-session --asterisks --cmd ${mangoSession}";
+      # Runs once per boot; logging out falls back to tuigreet above.
+      settings.initial_session = lib.mkIf (config.dotfiles.desktop.autoLogin != null) {
+        user = config.dotfiles.desktop.autoLogin;
+        command = "${mangoSession}";
+      };
+    };
+    services.displayManager.defaultSession = "mango-uwsm";
+
+    security.pam.services.waylock = { };
+
+    environment.systemPackages = with pkgs; [
+      # programs used in `mango/config.conf`
+      waylock
+      brightnessctl
+      fuzzel
+      grim
+      slurp
+
+      # wl-copy and wl-paste. Required by `pass -c`.
+      wl-clipboard
+    ];
   };
-
-  services.greetd = {
-    enable = true;
-    useTextGreeter = true;
-    settings.default_session.command = "${lib.getExe pkgs.tuigreet} --time --battery --remember --remember-user-session --asterisks --cmd ${mangoSession}";
-  };
-  services.displayManager.defaultSession = "mango-uwsm";
-
-  security.pam.services.waylock = { };
-
-  environment.systemPackages = with pkgs; [
-    # programs used in `mango/config.conf`
-    waylock
-    brightnessctl
-    fuzzel
-    grim
-    slurp
-
-    # wl-copy and wl-paste. Required by `pass -c`.
-    wl-clipboard
-  ];
 }
