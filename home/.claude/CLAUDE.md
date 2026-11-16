@@ -16,6 +16,7 @@ request you are answering.
 - Read `~/context/calendar.md` to access Nicola's calendar.
 - Read `~/context/person.md` for personal information about Nicola (e.g. his
   background, interests, or contact details).
+- Read `~/context/boardgames.md` whenever board games come up.
 - Read `~/context/README.md` to learn more about `~/context/`.
 - Active projects are typically at `~/proj/`.
 
