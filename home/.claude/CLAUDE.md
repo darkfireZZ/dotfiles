@@ -17,6 +17,7 @@ request you are answering.
 - Read `~/context/person.md` for personal information about Nicola (e.g. his
   background, interests, or contact details).
 - Read `~/context/boardgames.md` whenever board games come up.
+- Read `~/context/food.md` whenever food comes up (diet, cooking, eating out).
 - Read `~/context/README.md` to learn more about `~/context/`.
 - Active projects are typically at `~/proj/`.
 
