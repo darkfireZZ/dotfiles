@@ -25,6 +25,7 @@ text/markdown=nvim.desktop
 text/rust=nvim.desktop
 text/tab-separated-values=nvim.desktop
 text/vcard=nvim.desktop
+text/vnd.typst=nvim.desktop
 text/x-bibtex=nvim.desktop
 text/x-dockerfile=nvim.desktop
 text/x-install=nvim.desktop
